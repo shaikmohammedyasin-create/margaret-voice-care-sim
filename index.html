@@ -2735,7 +2735,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
           wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`;
         } else {
           liveModelActive = 'gemini-live-1';
-          wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(state.apiKey)}`;
+          wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(state.apiKey)}`;
         }
       } catch (err) {
         liveActive = false;
@@ -2804,7 +2804,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
           const base64Pcm = float32ToPcm16Base64(input);
           ws.send(JSON.stringify({
             realtimeInput: {
-              mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: base64Pcm }]
+              audio: { mimeType: 'audio/pcm;rate=16000', data: base64Pcm }
             }
           }));
         };
