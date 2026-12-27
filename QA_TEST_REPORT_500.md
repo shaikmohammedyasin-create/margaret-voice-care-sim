@@ -1,9 +1,9 @@
 # QA Test Report — 500-Test Full-Stack Audit (`margaret-voice-care-sim`)
 
 - **Date:** 2026-12-27
-- **Git Commit Tested:** `a7a36b8`
+- **Git Commit Tested:** `0268e99`
 - **Command:** `node tests/run_500_tests.mjs`
-- **Runtime Duration:** `400 ms`
+- **Runtime Duration:** `995 ms`
 - **Overall Result:** **500 / 500 PASS** (0 FAIL)
 
 ## Category Breakdown
@@ -173,7 +173,7 @@ All 500 assertions passed on this run.
 | T139 | UI, A11y & Responsive | A11y: dark mode CSS vars defined | present | OK | **PASS** |
 | T140 | UI, A11y & Responsive | A11y: light mode CSS vars defined | present | OK | **PASS** |
 | T141 | UI, A11y & Responsive | A11y: focus modal helper present | present | OK | **PASS** |
-| T142 | UI, A11y & Responsive | Style block braces are balanced | open === close | {=61, }=61 | **PASS** |
+| T142 | UI, A11y & Responsive | Style block braces are balanced | open === close | {=73, }=73 | **PASS** |
 | T143 | UI, A11y & Responsive | Mobile header uses flex-wrap sm:flex-nowrap | prevents overlap | Verified | **PASS** |
 | T144 | UI, A11y & Responsive | Orb listening state class defined | .orb-state-listening | Present | **PASS** |
 | T145 | UI, A11y & Responsive | Orb speaking state class defined | .orb-state-speaking | Present | **PASS** |

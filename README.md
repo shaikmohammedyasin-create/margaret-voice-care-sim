@@ -32,7 +32,7 @@ A privacy-first, single-file web prototype where aged-care students practice spe
 ## Quick Start
 1. Open `index.html` in Chrome, Edge, or Safari (microphone permission required for live voice input).
 2. Click **Start / Mic** or use the **Guided Demo** buttons at the top.
-3. Optional: Open **Settings** to plug in a **Gemini 2.5 Flash** API key (which automatically enables **Gemini Native TTS** at 24 kHz WAV in browser RAM — no extra key needed!), or choose a free-tier **ElevenLabs** / **Cartesia** key for realistic neural speech.
+3. Optional: Open **Settings** to plug in a **Gemini** API key (runtime-only in browser RAM — never saved to `localStorage` or committed). That enables **Gemini 3.8 Pro** chat (with `gemini-3.8-flash` → `gemini-2.5-flash` → Local Engine fallback), **Gemini Audio STT** (`gemini-3.8-flash`), and **Gemini Native TTS** (`gemini-3.8-flash-tts`, locked to Margaret's 82yo grandmother voice **`Vindemiatrix`** at 24 kHz WAV; `Charon` strictly for Trainer safety exit) — or choose a free-tier **ElevenLabs** / **Cartesia** key.
 
 *(BYO-key mode is prototype-only; production deployments should proxy API keys through a backend service.)*
 

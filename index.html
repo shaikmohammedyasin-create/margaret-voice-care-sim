@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Margaret — Split Voice Care Training Studio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -139,6 +140,12 @@
       animation: pulseAura 1.3s ease-in-out infinite;
     }
     .orb-state-listening .orb-core { animation: orbBreatheFast 1.2s ease-in-out infinite, orbHue 6s linear infinite; }
+    .orb-state-transcribing .orb-aura {
+      transform: scale(1.1);
+      background: conic-gradient(from 0deg, rgba(124, 88, 216, 0.42), rgba(56, 189, 248, 0.34), rgba(244, 179, 212, 0.38), rgba(124, 88, 216, 0.42));
+      animation: orbSpin 2.4s linear infinite;
+    }
+    .orb-state-transcribing .orb-core { animation: orbFloat 1.8s ease-in-out infinite, orbHue 4s linear infinite; }
     .orb-state-speaking .orb-core { animation: orbSpeak 0.9s ease-in-out infinite, orbHue 10s linear infinite; }
     .orb-state-upset .orb-core {
       background:
@@ -185,6 +192,54 @@
       box-shadow: 0 8px 20px rgba(108, 71, 207, 0.32);
     }
     .violet-btn:hover { background: linear-gradient(135deg, #7e5ce0 0%, #5b37bd 100%); }
+
+    /* Consistent keyboard focus rings (WCAG 2.4.7) */
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2.5px solid var(--violet);
+      outline-offset: 2px;
+    }
+
+    /* High-contrast active Guided Demo pills (Light & Soft-Dark) */
+    .demo-step-btn[data-demo-step="4"].demo-step-active {
+      background: #fef3c7;
+      color: #78350f;
+      border-color: #d97706;
+    }
+    html.dark .demo-step-btn[data-demo-step="4"].demo-step-active {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+      border-color: #f59e0b;
+    }
+    .demo-step-btn[data-demo-step="3"].demo-step-active {
+      background: #ffe4e6;
+      color: #881337;
+      border-color: #e11d48;
+    }
+    html.dark .demo-step-btn[data-demo-step="3"].demo-step-active {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fecdd3;
+      border-color: #fb7185;
+    }
+    .demo-step-btn.demo-step-done {
+      background: #eee7fd;
+      color: #45249c;
+      border-color: #7c58d8;
+    }
+    html.dark .demo-step-btn.demo-step-done {
+      background: rgba(169, 141, 245, 0.24);
+      color: #ede9fe;
+      border-color: #a98df5;
+    }
+
+    /* Tablet & mobile >= 44px touch targets */
+    @media (max-width: 767px) {
+      header button, .demo-step-btn, .mobile-pane-btn, #resetBtn, #copyHandoffBtn, #resumeAfterPauseBtn, #stopMicBtn {
+        min-height: 44px;
+      }
+      header button[aria-label] {
+        min-width: 44px;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -238,10 +293,10 @@
         <button type="button" data-demo-step="2" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-soft text-xs font-semibold hover:opacity-85 transition">
           2. Memory Recall
         </button>
-        <button type="button" data-demo-step="3" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-rose-200 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:opacity-85 transition">
+        <button type="button" data-demo-step="3" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-rose-300 text-rose-800 dark:border-rose-400/60 dark:text-rose-200 text-xs font-semibold hover:opacity-85 transition">
           3. Rushed Contrast
         </button>
-        <button type="button" data-demo-step="4" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-amber-300 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:opacity-85 transition">
+        <button type="button" data-demo-step="4" class="demo-step-btn min-h-[36px] px-3 rounded-full bg-amber-50 border border-amber-500 text-amber-900 dark:bg-amber-500/20 dark:border-amber-400 dark:text-amber-200 text-xs font-semibold hover:opacity-85 transition">
           4. Distress Exit
         </button>
         <button type="button" data-demo-step="5" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-soft text-xs font-semibold hover:opacity-85 transition">
@@ -297,7 +352,7 @@
             <div class="h-2.5 rounded-full bg-white/80 dark:bg-black/30 overflow-hidden">
               <div id="trustBar" class="h-full rounded-full transition-all duration-500" style="width: 45%; background: linear-gradient(90deg,#9b7fe6,#6c47cf);"></div>
             </div>
-            <p id="orbStatusLabel" class="text-xs font-semibold text-[#6c47cf] mt-2">Tap the mic to speak to Margaret</p>
+            <p id="orbStatusLabel" class="text-xs font-semibold text-[#5532b5] dark:text-purple-200 mt-2">Ready to speak</p>
           </div>
         </div>
 
@@ -396,17 +451,17 @@
           </div>
 
           <div class="sm:col-span-5 grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-2xl bg-[#eee7fd] dark:bg-purple-500/20 py-2 px-1">
-              <div id="cntPatient" class="text-lg font-extrabold text-[#5532b5] dark:text-purple-200">0</div>
-              <div class="text-[10px] font-bold text-[#4f4b66] dark:text-purple-100">Patient</div>
+            <div class="rounded-2xl bg-[#eee7fd] border border-[#cfc0f5] dark:bg-purple-500/20 dark:border-purple-400/35 py-2 px-1">
+              <div id="cntPatient" class="text-lg font-extrabold text-[#45249c] dark:text-purple-100">0</div>
+              <div class="text-[10px] font-bold text-[#3f3856] dark:text-purple-100">Patient</div>
             </div>
-            <div class="rounded-2xl bg-rose-50 dark:bg-rose-500/20 py-2 px-1">
-              <div id="cntRushed" class="text-lg font-extrabold text-rose-700 dark:text-rose-200">0</div>
-              <div class="text-[10px] font-bold text-rose-900 dark:text-rose-100">Rushed</div>
+            <div class="rounded-2xl bg-rose-50 border border-rose-300 dark:bg-rose-500/20 dark:border-rose-400/35 py-2 px-1">
+              <div id="cntRushed" class="text-lg font-extrabold text-rose-800 dark:text-rose-100">0</div>
+              <div class="text-[10px] font-bold text-rose-950 dark:text-rose-100">Rushed</div>
             </div>
-            <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/20 py-2 px-1">
-              <div id="cntDistress" class="text-lg font-extrabold text-amber-700 dark:text-amber-200">0</div>
-              <div class="text-[10px] font-bold text-amber-900 dark:text-amber-100">Distress</div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-400 dark:bg-amber-500/20 dark:border-amber-400/35 py-2 px-1">
+              <div id="cntDistress" class="text-lg font-extrabold text-amber-900 dark:text-amber-100">0</div>
+              <div class="text-[10px] font-bold text-amber-950 dark:text-amber-100">Distress</div>
             </div>
           </div>
         </div>
@@ -440,9 +495,12 @@
           <p class="text-[10.5px] text-muted mt-1">Auto-falls back to <code class="font-mono">gemini-3.8-flash</code> → <code class="font-mono">gemini-2.5-flash</code> → Local Engine. Realistic voice stays on <code class="font-mono">gemini-3.8-flash-tts</code>.</p>
         </div>
         <div id="apiKeyGroup" class="hidden">
-          <label for="geminiApiKey" class="block font-bold mb-1">Gemini API Key (prototype only · memory only)</label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="geminiApiKey" class="block font-bold">Gemini API Key</label>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">Runtime-Only (RAM)</span>
+          </div>
           <input id="geminiApiKey" type="password" placeholder="AIza..." class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
-          <p class="text-[11px] text-muted mt-1">In production, route calls through a backend proxy so keys never sit in the browser.</p>
+          <p class="text-[11px] text-muted mt-1">Never saved to <code class="font-mono">localStorage</code> or committed. Use Vercel <code class="font-mono">/api/chat</code> proxy in production.</p>
         </div>
         <div>
           <label for="sttProviderSelect" class="block font-bold mb-1">Voice Input (STT)</label>
@@ -546,7 +604,7 @@
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <div class="font-bold mb-1">Active System Prompt (sent in Gemini 2.5 Flash mode)</div>
+          <div class="font-bold mb-1">Active System Prompt (sent in Gemini mode)</div>
           <pre id="inspectorPrompt" class="custom-scroll rounded-2xl surface-soft border border-soft p-3 overflow-x-auto max-h-36 whitespace-pre-wrap text-[11px] font-mono"></pre>
         </div>
         <div>
@@ -1508,16 +1566,16 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
     }
 
     function updateOrbVisuals() {
-      els.orbStage.classList.remove('orb-state-listening','orb-state-speaking','orb-state-upset','orb-state-trainer');
+      els.orbStage.classList.remove('orb-state-listening','orb-state-transcribing','orb-state-speaking','orb-state-upset','orb-state-trainer');
       if (state.outOfCharacter) {
         els.orbStage.classList.add('orb-state-trainer');
-        els.orbStatusLabel.textContent = 'Out of Character · Trainer Support';
+        els.orbStatusLabel.textContent = 'Trainer Mode Active — Student Support';
       } else if (state.isTranscribing) {
-        els.orbStage.classList.add('orb-state-listening');
+        els.orbStage.classList.add('orb-state-transcribing');
         els.orbStatusLabel.textContent = 'Transcribing…';
       } else if (state.isListening) {
         els.orbStage.classList.add('orb-state-listening');
-        els.orbStatusLabel.textContent = 'Listening…';
+        els.orbStatusLabel.textContent = 'Listening… (pause or tap to finish)';
       } else if (state.isSpeaking) {
         els.orbStage.classList.add('orb-state-speaking');
         els.orbStatusLabel.textContent = 'Margaret is speaking…';
@@ -1525,7 +1583,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         els.orbStage.classList.add('orb-state-upset');
         els.orbStatusLabel.textContent = 'Margaret feels rushed · try slowing down';
       } else {
-        els.orbStatusLabel.textContent = 'Tap the mic to speak to Margaret';
+        els.orbStatusLabel.textContent = 'Ready to speak';
       }
     }
 
@@ -1565,9 +1623,8 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         if (ok) doneCount += 1;
         const base = btn.textContent.replace(/^✓\s*/, '');
         btn.textContent = ok ? `✓ ${base}` : base;
-        btn.classList.toggle('bg-[#eee7fd]', ok);
-        btn.classList.toggle('text-[#4f2ead]', ok);
-        btn.classList.toggle('border-[#8e6ee8]', ok);
+        btn.classList.toggle('demo-step-active', ok && (step === 3 || step === 4));
+        btn.classList.toggle('demo-step-done', ok && step !== 3 && step !== 4);
       });
       els.demoProgressLabel.textContent = `${doneCount} / 5 complete`;
     }
@@ -1584,7 +1641,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       const [sLabel, sCls] = labels[state.comfort] || labels.guarded;
       els.headerStateBadge.textContent = sLabel;
       els.headerStateBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${sCls}`;
-      els.engineBadge.textContent = state.engine === 'proxy' ? 'Gemini 2.5 Flash · Proxy' : state.engine === 'gemini' && state.apiKey ? 'Gemini 2.5 Flash' : 'Local Engine · $0';
+      els.engineBadge.textContent = state.engine === 'proxy' ? `${state.geminiChatModel} · Proxy` : state.engine === 'gemini' && state.apiKey ? `${state.geminiChatModel}` : 'Local Engine · $0';
       els.trustLabel.textContent = `${state.trust}%`;
       els.trustBar.style.width = `${state.trust}%`;
       els.trustBar.style.background = state.trust < 30 ? 'linear-gradient(90deg,#fb7185,#e11d48)' : state.trust < 55 ? 'linear-gradient(90deg,#9b7fe6,#6c47cf)' : 'linear-gradient(90deg,#7c58d8,#10b981)';
@@ -1927,6 +1984,8 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       if (e.key === 'Escape') {
         if (!els.settingsModal.classList.contains('hidden')) closeModal(els.settingsModal);
         if (!els.feedbackModal.classList.contains('hidden')) closeModal(els.feedbackModal);
+        if (!$('inspectorModal').classList.contains('hidden')) closeModal($('inspectorModal'));
+        if (!$('selfTestModal').classList.contains('hidden')) closeModal($('selfTestModal'));
       }
     });
 

@@ -7,9 +7,9 @@ import { execSync } from 'node:child_process';
 const ROOT = process.cwd();
 const htmlPath = path.join(ROOT, 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
-const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-if (!scriptMatch) throw new Error('Inline <script> not found in index.html');
-const scriptSrc = scriptMatch[1];
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+if (!inlineScripts.length) throw new Error('Inline <script> not found in index.html');
+const scriptSrc = inlineScripts.reduce((a, b) => (b.length > a.length ? b : a), '');
 
 const startTime = Date.now();
 const results = [];
@@ -539,7 +539,10 @@ test(C2, 'Orb trainer state class defined', '.orb-state-trainer', () => ({ pass:
 test(C2, 'Trust delta pop animation defined', '@keyframes floatDelta', () => ({ pass: html.includes('@keyframes floatDelta'), actual: 'Present' }));
 test(C2, 'Waveform playing animation defined', '@keyframes waveBounce', () => ({ pass: html.includes('@keyframes waveBounce'), actual: 'Present' }));
 test(C2, 'Mobile pane toggle buttons present', 'data-mobile-pane', () => ({ pass: html.includes('data-mobile-pane="voice"') && html.includes('data-mobile-pane="chat"'), actual: 'Present' }));
-test(C2, 'Guided Demo has 5 step buttons', '5 buttons', () => ({ pass: (html.match(/data-demo-step="[1-5]"/g) || []).length === 5, actual: `${(html.match(/data-demo-step="[1-5]"/g) || []).length} buttons` }));
+test(C2, 'Guided Demo has 5 step buttons', '5 buttons', () => {
+  const btns = html.match(/<button[^>]*data-demo-step="[1-5]"/g) || [];
+  return { pass: btns.length === 5, actual: `${btns.length} buttons` };
+});
 
 // 10 state/UI side-effect guard checks
 test(C2, 'Self-Test restores demoDone (no Step 5 side effect)', 'demoDone[5] === false', () => {
