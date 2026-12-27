@@ -802,7 +802,7 @@ env.setFetch(async (url, opts) => {
 });
 const sttOut = await env.eval('state.apiKey="STT_TEST_KEY"; transcribeWithGeminiSTT(new Blob([new Uint8Array(600)], { type: "audio/webm;codecs=opus" }), "audio/webm;codecs=opus")');
 test(C3, 'STT returns trimmed verbatim transcript', 'Hello Margaret, warm towel and tea.', () => ({ pass: sttOut === 'Hello Margaret, warm towel and tea.', actual: sttOut }));
-test(C3, 'STT calls gemini-2.5-flash:generateContent', 'gemini-2.5-flash', () => ({ pass: sttCaptured.url === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', actual: sttCaptured.url }));
+test(C3, 'STT calls gemini-3.8-flash:generateContent', 'gemini-3.8-flash', () => ({ pass: sttCaptured.url === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', actual: sttCaptured.url }));
 test(C3, 'STT sends x-goog-api-key header', 'STT_TEST_KEY', () => ({ pass: sttCaptured.opts.headers['x-goog-api-key'] === 'STT_TEST_KEY', actual: 'Present' }));
 test(C3, 'STT uses temperature: 0', '0', () => ({ pass: sttCaptured.body.generationConfig.temperature === 0, actual: String(sttCaptured.body.generationConfig.temperature) }));
 test(C3, 'STT prompt preserves care words', 'shower, washcloth, towel, tea', () => ({ pass: /shower, washcloth, towel, tea/.test(sttCaptured.body.contents[0].parts[0].text), actual: 'Present' }));
@@ -874,7 +874,7 @@ test(C3, 'resetSession calls stopSpeaking() and abortListening()', 'both present
   const fn = scriptSrc.slice(scriptSrc.indexOf('function resetSession()'), scriptSrc.indexOf('// Event Bindings'));
   return { pass: fn.includes('stopSpeaking();') && fn.includes('abortListening();'), actual: 'Both present' };
 });
-test(C3, 'api/chat.js exists and uses gemini-2.5-flash', 'present', () => ({ pass: (fileContents['api/chat.js'] || '').includes('gemini-2.5-flash:generateContent'), actual: 'Verified' }));
+test(C3, 'api/chat.js uses gemini-3.8-flash with 2.5 fallback', 'present', () => ({ pass: (fileContents['api/chat.js'] || '').includes('gemini-3.8-flash') && (fileContents['api/chat.js'] || '').includes('gemini-2.5-flash'), actual: 'Verified' }));
 test(C3, 'api/chat.js validates non-empty contents array', '400 on missing', () => ({ pass: (fileContents['api/chat.js'] || '').includes("status(400).json({ error: 'Missing conversation contents.' })"), actual: 'Verified' }));
 test(C3, 'api/chat.js sanitizes comfort enum values', 'allowedComfort', () => ({ pass: (fileContents['api/chat.js'] || '').includes('allowedComfort'), actual: 'Verified' }));
 

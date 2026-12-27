@@ -1,9 +1,9 @@
 # QA Test Report — 500-Test Full-Stack Audit (`margaret-voice-care-sim`)
 
 - **Date:** 2026-12-27
-- **Git Commit Tested:** `0f05647`
+- **Git Commit Tested:** `d5aeb91`
 - **Command:** `node tests/run_500_tests.mjs`
-- **Runtime Duration:** `409 ms`
+- **Runtime Duration:** `464 ms`
 - **Overall Result:** **500 / 500 PASS** (0 FAIL)
 
 ## Category Breakdown
@@ -21,10 +21,7 @@
 
 ## Bugs Found & Fixed
 
-1. **Capitalized `"Call me <Name>"` ignored by name extraction regex (`index.html`):**
-   - **Caught by:** `T285` (`"Call me Aarav"`) and `T289` (`"Call me Carlos"`) returned `null` on the initial run.
-   - **Root cause:** `extractMemoryAndTone()` matched `my name is|My name is|call me|I'm|I am` without allowing capitalized `Call me`.
-   - **Fix:** Updated regex to `/(?:[Mm]y name is|[Cc]all me|I'm|I am)\s+([A-Z][a-z]{1,18})\b/` while keeping the captured name case-sensitive. Re-ran full suite: **`500 / 500 PASS`**.
+All 500 assertions passed on this run.
 
 ## Known Non-Blocking Items
 
@@ -245,7 +242,7 @@
 | T208 | API Contracts & Fallbacks | STT checks audio/webm fallback | present | Present | **PASS** |
 | T209 | API Contracts & Fallbacks | STT checks audio/mp4 fallback | present | Present | **PASS** |
 | T210 | API Contracts & Fallbacks | STT returns trimmed verbatim transcript | Hello Margaret, warm towel and tea. | Hello Margaret, warm towel and tea. | **PASS** |
-| T211 | API Contracts & Fallbacks | STT calls gemini-2.5-flash:generateContent | gemini-2.5-flash | https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent | **PASS** |
+| T211 | API Contracts & Fallbacks | STT calls gemini-3.8-flash:generateContent | gemini-3.8-flash | https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent | **PASS** |
 | T212 | API Contracts & Fallbacks | STT sends x-goog-api-key header | STT_TEST_KEY | Present | **PASS** |
 | T213 | API Contracts & Fallbacks | STT uses temperature: 0 | 0 | 0 | **PASS** |
 | T214 | API Contracts & Fallbacks | STT prompt preserves care words | shower, washcloth, towel, tea | Present | **PASS** |
@@ -273,7 +270,7 @@
 | T236 | API Contracts & Fallbacks | abortListening cancels in-flight sttAbortController | abort() | Present | **PASS** |
 | T237 | API Contracts & Fallbacks | triggerTrainerHandoff calls abortListening() | present | Present | **PASS** |
 | T238 | API Contracts & Fallbacks | resetSession calls stopSpeaking() and abortListening() | both present | Both present | **PASS** |
-| T239 | API Contracts & Fallbacks | api/chat.js exists and uses gemini-2.5-flash | present | Verified | **PASS** |
+| T239 | API Contracts & Fallbacks | api/chat.js uses gemini-3.8-flash with 2.5 fallback | present | Verified | **PASS** |
 | T240 | API Contracts & Fallbacks | api/chat.js validates non-empty contents array | 400 on missing | Verified | **PASS** |
 | T241 | API Contracts & Fallbacks | api/chat.js sanitizes comfort enum values | allowedComfort | Verified | **PASS** |
 | T242 | Binary Audio / WAV | WAV header @ 8000Hz, 0B PCM | RIFF/WAVE 8000Hz | len=44, rate=8000, byteRate=16000 | **PASS** |

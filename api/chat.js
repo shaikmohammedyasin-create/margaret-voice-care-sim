@@ -1,4 +1,4 @@
-// Vercel Serverless Function — Secure server-side proxy for Gemini 2.5 Flash.
+// Vercel Serverless Function — Secure server-side proxy for Gemini 3.8 Flash (fallback: Gemini 2.5 Flash).
 // Reads GEMINI_API_KEY from environment variables so no API key is ever exposed in the browser or Git.
 
 export default async function handler(req, res) {
@@ -41,29 +41,35 @@ Memory: studentName=${String(m.studentName || 'unknown').slice(0, 40)}, offeredW
 If student seems genuinely distressed, set outOfCharacter=true and step out of character directing them to ${trainerContact}.`;
 
   try {
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents: sanitizedContents,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.65,
-            maxOutputTokens: 512,
-            thinkingConfig: { thinkingBudget: 0 }
-          }
-        })
+    const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+    let lastStatus = 0;
+    let data = null;
+    for (const model of models) {
+      const generationConfig = model === 'gemini-2.5-flash'
+        ? { responseMimeType: 'application/json', temperature: 0.65, maxOutputTokens: 512, thinkingConfig: { thinkingBudget: 0 } }
+        : { responseMimeType: 'application/json', temperature: 0.65, maxOutputTokens: 512 };
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: sanitizedContents,
+            generationConfig
+          })
+        }
+      );
+      if (resp.ok) {
+        data = await resp.json();
+        break;
       }
-    );
-
-    if (!resp.ok) {
-      return res.status(502).json({ error: `Upstream Gemini error (HTTP ${resp.status})` });
+      lastStatus = resp.status;
     }
 
-    const data = await resp.json();
+    if (!data) {
+      return res.status(502).json({ error: `Upstream Gemini error (HTTP ${lastStatus})` });
+    }
     const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '')
       .replace(/```json|```/g, '')
       .trim();
