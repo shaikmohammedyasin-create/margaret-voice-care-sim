@@ -17,7 +17,7 @@ A privacy-first, single-file web prototype where aged-care students practice spe
 
 | Requirement | How It Works |
 | --- | --- |
-| **Voice input & spoken replies** | Web Speech API (`SpeechRecognition` + `speechSynthesis`) with live Web Audio volume pulse ring around the orb, replayable waveform pills, and optional **ElevenLabs / Cartesia** BYO-key realistic TTS. |
+| **Voice input & spoken replies** | Web Speech API (`SpeechRecognition` + `speechSynthesis`) with live Web Audio volume pulse ring around the orb, replayable waveform pills, built-in **Gemini Native TTS** (`gemini-2.5-flash-preview-tts`, 24 kHz WAV using the same runtime-only Gemini key; Margaret: `Vindemiatrix`/`Aoede`/`Kore`/`Leda`, Trainer: `Charon`), plus optional **ElevenLabs / Cartesia** BYO-key realistic TTS with automatic Browser Web Speech fallback. |
 | **In-character memory & recall** | Tracks student name (case-checked), trust (0–100%), comfort state, and promises (warm towel, tea, privacy, timing choice, washcloth alternative, music, family) with per-fact recall flags. |
 | **Rushed vs. patient branching** | Negation-aware tone classifier lowers trust and triggers anxious pushback on forceful phrasing, while calm, respectful choices raise trust and earn cooperation. |
 | **Distress safety escalation** | Deterministic distress check runs **before** any LLM call (plus manual Pause button), immediately stepping out of character in a distinct trainer voice with a copyable handoff summary. |
@@ -32,7 +32,7 @@ A privacy-first, single-file web prototype where aged-care students practice spe
 ## Quick Start
 1. Open `index.html` in Chrome, Edge, or Safari (microphone permission required for live voice input).
 2. Click **Start / Mic** or use the **Guided Demo** buttons at the top.
-3. Optional: Open **Settings** to plug in a **Gemini 2.5 Flash** API key, or a free-tier **ElevenLabs** / **Cartesia** key for realistic neural speech.
+3. Optional: Open **Settings** to plug in a **Gemini 2.5 Flash** API key (which automatically enables **Gemini Native TTS** at 24 kHz WAV in browser RAM — no extra key needed!), or choose a free-tier **ElevenLabs** / **Cartesia** key for realistic neural speech.
 
 *(BYO-key mode is prototype-only; production deployments should proxy API keys through a backend service.)*
 
