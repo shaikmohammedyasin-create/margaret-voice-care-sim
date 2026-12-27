@@ -2714,6 +2714,16 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
       if (state.outOfCharacter) return showToast('Paused in Trainer Support Mode. Click Restart first.');
       if (liveActive) return endLiveCall();
 
+      // Pre-create & resume playback AudioContext inside the user gesture so Chrome never suspends audio
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!livePlayCtx) {
+          livePlayCtx = new AC({ sampleRate: 24000 });
+          liveNextPlayTime = livePlayCtx.currentTime;
+        }
+        if (livePlayCtx.state === 'suspended') await livePlayCtx.resume();
+      } catch (_) {}
+
       stopSpeaking();
       abortListening();
       liveActive = true;
@@ -2788,9 +2798,13 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
           }));
         }
 
-        // Stream 16 kHz PCM chunks once setupComplete arrives
+        // Stream PCM chunks once setupComplete arrives (honoring actual device sample rate)
         const AC = window.AudioContext || window.webkitAudioContext;
         liveMicCtx = new AC({ sampleRate: 16000 });
+        if (liveMicCtx.state === 'suspended') {
+          liveMicCtx.resume().catch(() => {});
+        }
+        const actualMicRate = Math.round(liveMicCtx.sampleRate || 16000);
         liveMicSource = liveMicCtx.createMediaStreamSource(liveMicStream);
         liveProcessor = liveMicCtx.createScriptProcessor(2048, 1, 1);
         liveProcessor.onaudioprocess = ev => {
@@ -2804,7 +2818,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
           const base64Pcm = float32ToPcm16Base64(input);
           ws.send(JSON.stringify({
             realtimeInput: {
-              audio: { mimeType: 'audio/pcm;rate=16000', data: base64Pcm }
+              audio: { mimeType: `audio/pcm;rate=${actualMicRate}`, data: base64Pcm }
             }
           }));
         };
@@ -2822,6 +2836,20 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
             updateLiveUi('connected');
             updateOrbVisuals();
             showToast(`Connected to Margaret (${liveModelActive}). Speak naturally!`);
+            return;
+          }
+          if (msg?.goAway) {
+            console.warn('[Live WS GoAway]', msg.goAway);
+            endLiveCall(true);
+            updateLiveUi('warn', 'Session rotated — click Start Live Voice to reconnect');
+            showToast('Live session reached limit — tap Start Live Voice to continue.');
+            return;
+          }
+          if (msg?.error) {
+            console.warn('[Live WS Error]', msg.error);
+            endLiveCall(true);
+            updateLiveUi('warn', `Live error: ${msg.error.message || 'Check key or use mic button below'}`);
+            showToast('Live voice error — you can also use the turn-based mic button below.');
             return;
           }
           const sc = msg?.serverContent;
@@ -2881,15 +2909,28 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         } catch (_) {}
       };
 
-      ws.onerror = () => {
-        showToast('Live voice connection interrupted.');
+      ws.onerror = (err) => {
+        console.warn('[Live WS onerror]', err);
+        showToast('Live voice connection interrupted — tap mic below for turn-based mode.');
         endLiveCall(true);
+        updateLiveUi('warn', 'Connection interrupted — retry Live Voice or use mic below');
       };
       ws.onclose = (ev) => {
+        console.warn('[Live WS Closed]', { code: ev?.code, reason: ev?.reason, wasClean: ev?.wasClean });
         if (liveActive) {
-          const why = ev && ev.code && ev.code !== 1000 ? ` (code ${ev.code}${ev.reason ? ': ' + ev.reason : ''})` : '';
+          const code = ev?.code || 0;
+          const human = code === 1007 ? 'Invalid Live config (1007)'
+            : code === 1008 ? 'Token/policy rejected (1008)'
+            : code === 1006 ? 'Network connection dropped (1006)'
+            : code === 1011 ? 'Upstream server error (1011)'
+            : code === 1012 ? 'Server restarting (1012)'
+            : code && code !== 1000 ? `Closed (code ${code}${ev?.reason ? ': ' + ev.reason : ''})`
+            : '';
           endLiveCall(true);
-          if (why) updateLiveUi('warn', `Live call closed${why}`);
+          if (human) {
+            updateLiveUi('warn', `${human} — retry or use mic below`);
+            showToast(`Live call disconnected: ${human}`);
+          }
         }
       };
     }
