@@ -1230,7 +1230,7 @@
     function extractMemoryAndTone(text) {
       const m = state.memory;
       const newFacts = [];
-      const nameMatch = text.match(/(?:my name is|My name is|call me|I'm|I am)\s+([A-Z][a-z]{1,18})\b/);
+      const nameMatch = text.match(/(?:[Mm]y name is|[Cc]all me|I'm|I am)\s+([A-Z][a-z]{1,18})\b/);
       if (nameMatch) {
         const c = nameMatch[1];
         const stop = ['Glad','Here','Sorry','Feeling','Ready','Going','Just','Not','Tired','Stressed','Overwhelmed','Very','Really','Fine','Okay','Happy','Good','Sure','Back','Margaret'];
