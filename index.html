@@ -199,6 +199,18 @@
       outline-offset: 2px;
     }
 
+    /* Native select & option readability in Light & Soft-Dark */
+    html { color-scheme: light; }
+    html.dark { color-scheme: dark; }
+    select, option {
+      background-color: #ffffff;
+      color: #141222;
+    }
+    html.dark select, html.dark option {
+      background-color: #211c36;
+      color: #f4f2fa;
+    }
+
     /* High-contrast active Guided Demo pills (Light & Soft-Dark) */
     .demo-step-btn[data-demo-step="4"].demo-step-active {
       background: #fef3c7;
@@ -470,100 +482,138 @@
   </div>
 
   <!-- Settings Modal -->
-  <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" class="hidden fixed inset-0 z-50 bg-[#0f0c1c]/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-solid rounded-3xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="settingsTitle" class="text-base font-extrabold">Voice &amp; AI Settings</h3>
-        <button id="closeSettingsBtn" type="button" aria-label="Close settings" class="w-9 h-9 rounded-full surface-soft hover:opacity-80 text-xl leading-none">&times;</button>
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" class="hidden fixed inset-0 z-50 bg-[#0f0c1c]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="glass-solid rounded-3xl shadow-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-soft">
+      <!-- Sticky Header -->
+      <div class="px-5 py-4 border-b border-soft flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="settingsTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Voice &amp; AI Settings</h3>
+          <p class="text-[11px] text-muted">Configure Gemini models, voice input/output, and safety handoff.</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings" class="w-9 h-9 rounded-full surface-soft border border-soft hover:opacity-80 flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
       </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label for="engineSelect" class="block font-bold mb-1">Response Engine</label>
-          <select id="engineSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-            <option value="local">Local State Engine (Free · Zero API Key)</option>
-            <option value="proxy">Live Gemini Pro/Flash (Server Proxy · Vercel /api/chat)</option>
-            <option value="gemini">Live Gemini Pro/Flash (BYO Key · Runtime Only)</option>
-          </select>
-        </div>
-        <div id="chatModelGroup">
-          <label for="geminiChatModelSelect" class="block font-bold mb-1">Gemini Chat Model (Conversation Brain)</label>
-          <select id="geminiChatModelSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-            <option value="gemini-3.8-pro" selected>gemini-3.8-pro (Highest empathy &amp; reasoning)</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Fast &amp; responsive)</option>
-            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro fallback)</option>
-          </select>
-          <p class="text-[10.5px] text-muted mt-1">Auto-falls back to <code class="font-mono">gemini-3.8-flash</code> → <code class="font-mono">gemini-2.5-flash</code> → Local Engine. Realistic voice stays on <code class="font-mono">gemini-3.8-flash-tts</code>.</p>
-        </div>
-        <div id="apiKeyGroup" class="hidden">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <label for="geminiApiKey" class="block font-bold">Gemini API Key</label>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">Runtime-Only (RAM)</span>
+
+      <!-- Scrollable Body -->
+      <div class="flex-1 overflow-y-auto custom-scroll px-5 py-4 space-y-3.5 text-xs">
+        <!-- Section 1: AI Brain & Key -->
+        <section class="rounded-2xl surface-soft border border-soft p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#5532b5] dark:text-purple-200">1. AI Brain &amp; Key</h4>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200 whitespace-nowrap shrink-0">Runtime-Only (RAM)</span>
           </div>
-          <input id="geminiApiKey" type="password" placeholder="AIza..." class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
-          <p class="text-[11px] text-muted mt-1">Never saved to <code class="font-mono">localStorage</code> or committed. Use Vercel <code class="font-mono">/api/chat</code> proxy in production.</p>
-        </div>
-        <div>
-          <label for="sttProviderSelect" class="block font-bold mb-1">Voice Input (STT)</label>
-          <select id="sttProviderSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-            <option value="gemini-stt">Gemini Audio Transcription (uses Gemini key)</option>
-            <option value="browser-stt">Browser Web Speech API (Free / No Key)</option>
-          </select>
-          <p class="text-[10.5px] text-muted mt-1">Handles accents &amp; pauses (~2.8s silence auto-stop, 30s cap). Auto-falls back to Browser Web Speech if no key is entered.</p>
-        </div>
-        <div>
-          <label for="ttsProviderSelect" class="block font-bold mb-1">Realistic Voice API (Optional · Free Tiers)</label>
-          <select id="ttsProviderSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-            <option value="gemini-tts" selected>Gemini Native TTS — Realistic (uses Gemini key)</option>
-            <option value="browser">Browser Web Speech (Built-in · $0 unlimited)</option>
-            <option value="elevenlabs">ElevenLabs API (10,000 free credits/mo)</option>
-            <option value="cartesia">Cartesia Sonic API (20,000 free credits/mo)</option>
-          </select>
-        </div>
-        <div id="geminiTtsGroup" class="hidden space-y-2">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="engineSelect" class="block font-bold mb-1">Response Engine</label>
+              <select id="engineSelect" class="w-full rounded-xl border border-soft px-3 py-2 text-xs">
+                <option value="local">Local State Engine (Free · Zero API Key)</option>
+                <option value="proxy">Live Gemini Pro/Flash (Server Proxy · Vercel /api/chat)</option>
+                <option value="gemini">Live Gemini Pro/Flash (BYO Key · Runtime Only)</option>
+              </select>
+            </div>
+            <div id="chatModelGroup" class="sm:col-span-2">
+              <label for="geminiChatModelSelect" class="block font-bold mb-1">Gemini Chat Model</label>
+              <select id="geminiChatModelSelect" class="w-full rounded-xl border border-soft px-3 py-2 text-xs">
+                <option value="gemini-3.8-pro" selected>gemini-3.8-pro (Highest empathy &amp; reasoning)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Fast &amp; responsive)</option>
+                <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro fallback)</option>
+              </select>
+              <p class="text-[10.5px] text-muted mt-1">Fallback chain: <code class="font-mono">gemini-3.8-flash</code> → <code class="font-mono">gemini-2.5-flash</code> → Local Engine.</p>
+            </div>
+            <div id="apiKeyGroup" class="hidden sm:col-span-2">
+              <label for="geminiApiKey" class="block font-bold mb-1">Gemini API Key</label>
+              <input id="geminiApiKey" type="password" placeholder="AIza..." class="w-full rounded-xl border border-soft bg-white dark:bg-[#211c36] px-3 py-2 text-xs" style="color: var(--ink);" />
+              <p class="text-[10.5px] text-muted mt-1">Kept strictly in browser memory — never saved to <code class="font-mono">localStorage</code> or committed.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Voice Input & Output -->
+        <section class="rounded-2xl surface-soft border border-soft p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#5532b5] dark:text-purple-200">2. Voice Input &amp; Output</h4>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eee7fd] text-[#45249c] dark:bg-purple-500/20 dark:text-purple-200 whitespace-nowrap shrink-0">82yo Female Locked</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sttProviderSelect" class="block font-bold mb-1">Voice Input (STT)</label>
+              <select id="sttProviderSelect" class="w-full rounded-xl border border-soft px-3 py-2 text-xs">
+                <option value="gemini-stt">Gemini Audio Transcription (uses Gemini key)</option>
+                <option value="browser-stt">Browser Web Speech API (Free / No Key)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ttsProviderSelect" class="block font-bold mb-1">Voice Output (TTS)</label>
+              <select id="ttsProviderSelect" class="w-full rounded-xl border border-soft px-3 py-2 text-xs">
+                <option value="gemini-tts" selected>Gemini Native TTS — Realistic (uses Gemini key)</option>
+                <option value="browser">Browser Web Speech (Built-in · $0 unlimited)</option>
+                <option value="elevenlabs">ElevenLabs API (10,000 free credits/mo)</option>
+                <option value="cartesia">Cartesia Sonic API (20,000 free credits/mo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="geminiTtsGroup" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-soft">
+            <div>
+              <label for="geminiTtsModelSelect" class="block font-bold mb-1">Gemini TTS Model</label>
+              <select id="geminiTtsModelSelect" class="w-full rounded-xl border border-soft px-3 py-2 text-xs">
+                <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Default · Highest realism)</option>
+                <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (Fallback · Lower cost)</option>
+              </select>
+            </div>
+            <div>
+              <label for="geminiTtsVoiceSelect" class="block font-bold mb-1">Margaret Gemini Voice</label>
+              <select id="geminiTtsVoiceSelect" disabled class="w-full rounded-xl border border-soft px-3 py-2 text-xs opacity-90 cursor-not-allowed">
+                <option value="Vindemiatrix" selected>Margaret — 82yo Grandmother (Vindemiatrix, Locked)</option>
+              </select>
+            </div>
+            <p class="sm:col-span-2 text-[10.5px] text-muted leading-snug">Trainer safety exit automatically switches to a distinct calm trainer voice (<strong>Charon</strong>). Auto-fallback: <code class="font-mono">gemini-3.8-flash-tts</code> → <code class="font-mono">gemini-2.5-flash-preview-tts</code> → elderly-female Browser Web Speech.</p>
+          </div>
+
+          <div id="ttsKeyGroup" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-soft">
+            <div>
+              <label for="ttsApiKey" class="block font-bold mb-1">Voice API Key (RAM only)</label>
+              <input id="ttsApiKey" type="password" placeholder="ElevenLabs or Cartesia key..." class="w-full rounded-xl border border-soft bg-white dark:bg-[#211c36] px-3 py-2 text-xs" style="color: var(--ink);" />
+            </div>
+            <div>
+              <label for="ttsVoiceId" class="block font-bold mb-1">Voice ID (optional)</label>
+              <input id="ttsVoiceId" type="text" placeholder="Mature elderly female voice ID" class="w-full rounded-xl border border-soft bg-white dark:bg-[#211c36] px-3 py-2 text-xs" style="color: var(--ink);" />
+            </div>
+            <p class="sm:col-span-2 text-[10.5px] text-muted">Choose a mature elderly female voice ID for Margaret. Falls back automatically to elderly-female Browser Web Speech.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-soft items-end">
+            <div>
+              <label for="voiceRate" class="block font-bold mb-1">Margaret Pacing (<span id="rateVal">0.84x</span>)</label>
+              <input id="voiceRate" type="range" min="0.72" max="1.12" step="0.02" value="0.84" class="w-full accent-[#7c58d8]" />
+            </div>
+            <div>
+              <label for="voiceSelect" class="block font-bold mb-1">Browser Fallback Voice</label>
+              <select id="voiceSelect" class="w-full rounded-xl border border-soft px-3 py-2 text-xs">
+                <option value="">Auto (elderly English female)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Safety Handoff -->
+        <section class="rounded-2xl surface-soft border border-soft p-3.5 space-y-2">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">3. Safety Handoff</h4>
           <div>
-            <label for="geminiTtsModelSelect" class="block font-bold mb-1">Gemini TTS Model</label>
-            <select id="geminiTtsModelSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-              <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Default · Highest realism)</option>
-              <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (Fallback · Lower cost)</option>
-            </select>
+            <label for="trainerContactInput" class="block font-bold mb-1">Trainer Contact (Out-of-Character Exit)</label>
+            <input id="trainerContactInput" type="text" value="your clinical trainer on duty" class="w-full rounded-xl border border-soft bg-white dark:bg-[#211c36] px-3 py-2 text-xs" style="color: var(--ink);" />
           </div>
-          <div>
-            <label for="geminiTtsVoiceSelect" class="block font-bold mb-1">Margaret Gemini Voice</label>
-            <select id="geminiTtsVoiceSelect" disabled class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs opacity-90 cursor-not-allowed">
-              <option value="Vindemiatrix" selected>Margaret — 82yo Grandmother (Vindemiatrix, Locked)</option>
-            </select>
-            <p class="text-[10.5px] text-muted mt-1">Trainer safety exit automatically switches to a distinct calm trainer voice (Charon).</p>
-          </div>
-          <p class="text-[10.5px] text-muted">Uses your runtime-only Gemini API key. <code class="font-mono">gemini-3.8-flash-tts</code> passes style via <code class="font-mono">speech_metadata</code> and falls back automatically to <code class="font-mono">gemini-2.5-flash-preview-tts</code> → Browser Web Speech.</p>
-        </div>
-        <div id="ttsKeyGroup" class="hidden space-y-2">
-          <div>
-            <label for="ttsApiKey" class="block font-bold mb-1">Voice API Key (memory only)</label>
-            <input id="ttsApiKey" type="password" placeholder="Paste ElevenLabs or Cartesia key..." class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
-          </div>
-          <div>
-            <label for="ttsVoiceId" class="block font-bold mb-1">Voice ID (optional)</label>
-            <input id="ttsVoiceId" type="text" placeholder="Leave blank for default warm English voice" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
-          </div>
-          <p class="text-[10.5px] text-muted">Choose a mature elderly female voice ID for Margaret to preserve her 82yo grandmother persona. Automatically falls back to elderly-female Browser Web Speech if the request fails or key is blank.</p>
-        </div>
-        <div>
-          <label for="voiceRate" class="block font-bold mb-1">Margaret Voice Pacing (<span id="rateVal">0.84x</span>)</label>
-          <input id="voiceRate" type="range" min="0.72" max="1.12" step="0.02" value="0.84" class="w-full accent-[#7c58d8]" />
-        </div>
-        <div>
-          <label for="voiceSelect" class="block font-bold mb-1">Margaret's Voice</label>
-          <select id="voiceSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-            <option value="">Auto (calm English female voice)</option>
-          </select>
-        </div>
-        <div>
-          <label for="trainerContactInput" class="block font-bold mb-1">Trainer Contact (Safety Handoff)</label>
-          <input id="trainerContactInput" type="text" value="your clinical trainer on duty" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
-        </div>
+        </section>
       </div>
-      <div class="flex justify-end gap-2 pt-2 border-t border-soft">
-        <button id="saveSettingsBtn" type="button" class="min-h-[40px] px-5 rounded-full violet-btn text-white text-xs font-bold">Save Settings</button>
+
+      <!-- Sticky Footer -->
+      <div class="px-5 py-3.5 border-t border-soft surface-soft flex items-center justify-end sm:justify-between gap-2 shrink-0">
+        <span class="hidden sm:inline text-[10.5px] text-muted font-medium">API keys never leave browser RAM</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="cancelSettingsBtn" type="button" class="min-h-[40px] px-4 rounded-full border border-soft bg-white/80 dark:bg-white/10 text-xs font-bold whitespace-nowrap hover:opacity-85">Cancel</button>
+          <button id="saveSettingsBtn" type="button" class="min-h-[40px] px-5 rounded-full violet-btn text-white text-xs font-bold whitespace-nowrap">Save Settings</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1924,6 +1974,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       openModal(els.settingsModal);
     });
     els.closeSettingsBtn.addEventListener('click', () => closeModal(els.settingsModal));
+    $('cancelSettingsBtn').addEventListener('click', () => closeModal(els.settingsModal));
     els.engineSelect.addEventListener('change', syncSettingsVisibility);
     $('ttsProviderSelect').addEventListener('change', syncSettingsVisibility);
     $('sttProviderSelect').addEventListener('change', syncSettingsVisibility);
