@@ -2514,6 +2514,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
     let liveWs = null;
     let liveActive = false;
     let liveConnected = false;
+    let liveSetupReady = false;
     let liveModelActive = 'gemini-live-1';
     let liveMicCtx = null;
     let liveMicStream = null;
@@ -2690,6 +2691,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
     function endLiveCall(silent = false) {
       liveActive = false;
       liveConnected = false;
+      liveSetupReady = false;
       liveUserTranscriptBuf = '';
       liveModelTranscriptBuf = '';
       liveLastDistressCheck = '';
@@ -2760,19 +2762,23 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
       ws.onopen = () => {
         if (!liveActive) return ws.close();
         liveConnected = true;
-        updateLiveUi('connected');
-        state.isListening = true;
-        updateOrbVisuals();
+        liveSetupReady = false;
+        updateLiveUi('connecting', 'Finishing Live voice handshake…');
 
-        // Ephemeral constrained tokens already lock setup server-side via bidiGenerateContentSetup;
-        // only send setup frame for direct BYO-key connections to avoid duplicate/rejected setup latency.
-        if (!isEphemeral) {
+        // BidiGenerateContentConstrained ALWAYS requires an initial { setup: { model } } frame
+        // to receive setupComplete before streaming realtimeInput audio chunks.
+        if (isEphemeral) {
+          ws.send(JSON.stringify({
+            setup: {
+              model: `models/${liveModelActive}`
+            }
+          }));
+        } else {
           ws.send(JSON.stringify({
             setup: {
               model: `models/${liveModelActive}`,
               generationConfig: {
                 responseModalities: ['AUDIO'],
-                thinkingConfig: { thinkingLevel: 'minimal' },
                 speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Vindemiatrix' } } }
               },
               inputAudioTranscription: {},
@@ -2782,13 +2788,13 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
           }));
         }
 
-        // Stream 16 kHz PCM chunks
+        // Stream 16 kHz PCM chunks once setupComplete arrives
         const AC = window.AudioContext || window.webkitAudioContext;
         liveMicCtx = new AC({ sampleRate: 16000 });
         liveMicSource = liveMicCtx.createMediaStreamSource(liveMicStream);
         liveProcessor = liveMicCtx.createScriptProcessor(2048, 1, 1);
         liveProcessor.onaudioprocess = ev => {
-          if (!liveActive || !liveConnected || ws.readyState !== WebSocket.OPEN) return;
+          if (!liveActive || !liveConnected || !liveSetupReady || ws.readyState !== WebSocket.OPEN) return;
           const input = ev.inputBuffer.getChannelData(0);
           let sumSq = 0;
           for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
@@ -2810,6 +2816,14 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         try {
           const raw = typeof event.data === 'string' ? event.data : await event.data.text();
           const msg = JSON.parse(raw);
+          if (msg?.setupComplete) {
+            liveSetupReady = true;
+            state.isListening = true;
+            updateLiveUi('connected');
+            updateOrbVisuals();
+            showToast(`Connected to Margaret (${liveModelActive}). Speak naturally!`);
+            return;
+          }
           const sc = msg?.serverContent;
           if (!sc) return;
 
@@ -2871,8 +2885,12 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         showToast('Live voice connection interrupted.');
         endLiveCall(true);
       };
-      ws.onclose = () => {
-        if (liveActive) endLiveCall(true);
+      ws.onclose = (ev) => {
+        if (liveActive) {
+          const why = ev && ev.code && ev.code !== 1000 ? ` (code ${ev.code}${ev.reason ? ': ' + ev.reason : ''})` : '';
+          endLiveCall(true);
+          if (why) updateLiveUi('warn', `Live call closed${why}`);
+        }
       };
     }
 
