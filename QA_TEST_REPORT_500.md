@@ -1,9 +1,9 @@
 # QA Test Report — 500-Test Full-Stack Audit (`margaret-voice-care-sim`)
 
 - **Date:** 2026-12-27
-- **Git Commit Tested:** `d5aeb91`
+- **Git Commit Tested:** `40a5599`
 - **Command:** `node tests/run_500_tests.mjs`
-- **Runtime Duration:** `464 ms`
+- **Runtime Duration:** `415 ms`
 - **Overall Result:** **500 / 500 PASS** (0 FAIL)
 
 ## Category Breakdown

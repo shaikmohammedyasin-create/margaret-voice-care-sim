@@ -446,8 +446,8 @@
         <div>
           <label for="ttsProviderSelect" class="block font-bold mb-1">Realistic Voice API (Optional · Free Tiers)</label>
           <select id="ttsProviderSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
+            <option value="gemini-tts" selected>Gemini Native TTS — Realistic (uses Gemini key)</option>
             <option value="browser">Browser Web Speech (Built-in · $0 unlimited)</option>
-            <option value="gemini-tts">Gemini Native TTS (uses Gemini key)</option>
             <option value="elevenlabs">ElevenLabs API (10,000 free credits/mo)</option>
             <option value="cartesia">Cartesia Sonic API (20,000 free credits/mo)</option>
           </select>
@@ -587,7 +587,7 @@
       sttProvider: 'browser-stt',
       voiceRate: 0.88,
       voiceURI: '',
-      ttsProvider: 'browser',
+      ttsProvider: 'gemini-tts',
       geminiTtsModel: 'gemini-3.8-flash-tts',
       geminiTtsVoice: 'Vindemiatrix',
       lastTtsModelUsed: null,
@@ -752,7 +752,12 @@
           const chosen = availableVoices.find(v => v.voiceURI === state.voiceURI);
           if (chosen) return chosen;
         }
-        const preferred = ['Karen', 'Moira', 'Samantha', 'Serena', 'Tessa', 'Victoria', 'Susan', 'Libby', 'Google UK English Female', 'Microsoft Hazel'];
+        const preferred = [
+          'Sonia Online (Natural)', 'Libby Online (Natural)', 'Aria Online (Natural)', 'Jenny Online (Natural)',
+          'Natasha Online (Natural)', 'Clara Online (Natural)', 'Neerja Online (Natural)', 'Online (Natural)',
+          'Google UK English Female', 'Google US English',
+          'Karen', 'Moira', 'Samantha', 'Serena', 'Tessa', 'Victoria', 'Susan', 'Libby', 'Microsoft Hazel'
+        ];
         for (const name of preferred) {
           const hit = enVoices.find(v => v.name.toLowerCase().includes(name.toLowerCase()));
           if (hit) return hit;
@@ -1821,8 +1826,10 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
     });
 
     function syncSettingsVisibility() {
-      els.apiKeyGroup.classList.toggle('hidden', els.engineSelect.value !== 'gemini');
       const ttsProv = $('ttsProviderSelect').value;
+      const sttProv = $('sttProviderSelect').value;
+      const needsGeminiKey = els.engineSelect.value === 'gemini' || ttsProv === 'gemini-tts' || sttProv === 'gemini-stt';
+      els.apiKeyGroup.classList.toggle('hidden', !needsGeminiKey);
       $('geminiTtsGroup').classList.toggle('hidden', ttsProv !== 'gemini-tts');
       $('ttsKeyGroup').classList.toggle('hidden', ttsProv === 'browser' || ttsProv === 'gemini-tts');
     }
@@ -1833,6 +1840,8 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
     });
     els.closeSettingsBtn.addEventListener('click', () => closeModal(els.settingsModal));
     els.engineSelect.addEventListener('change', syncSettingsVisibility);
+    $('ttsProviderSelect').addEventListener('change', syncSettingsVisibility);
+    $('sttProviderSelect').addEventListener('change', syncSettingsVisibility);
     els.voiceRate.addEventListener('input', () => { els.rateVal.textContent = `${Number(els.voiceRate.value).toFixed(2)}x`; });
     els.saveSettingsBtn.addEventListener('click', () => {
       const prevApiKey = state.apiKey;
