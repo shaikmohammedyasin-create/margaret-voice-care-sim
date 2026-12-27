@@ -12,3 +12,5 @@ Thumbs.db
 # Exported session artifacts
 margaret-session-transcript.json
 margaret-debrief-report.html
+
+.vercel
