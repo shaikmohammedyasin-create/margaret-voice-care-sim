@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Margaret — Split Voice Care Training Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --violet: #7c58d8;
+      --violet-dark: #6340c0;
+      --violet-soft: #eee7fd;
+      --obsidian: #151226;
+      --ink: #141222;
+      --muted: #504c68;
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --surface-soft: #f5f1fd;
+      --border-soft: rgba(124, 88, 216, 0.16);
+      --bubble-user: #ffffff;
+      --bubble-bot: #ffffff;
+    }
+
+    html.dark {
+      --violet: #a98df5;
+      --violet-dark: #9170ee;
+      --violet-soft: rgba(169, 141, 245, 0.18);
+      --obsidian: #0d0b17;
+      --ink: #f4f2fa;
+      --muted: #bab5d0;
+      --glass: rgba(26, 22, 42, 0.84);
+      --glass-strong: rgba(31, 27, 49, 0.94);
+      --surface-soft: rgba(255, 255, 255, 0.06);
+      --border-soft: rgba(196, 181, 253, 0.18);
+      --bubble-user: #2d2647;
+      --bubble-bot: #211c36;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(640px circle at 10% 15%, rgba(250, 214, 206, 0.65), transparent 60%),
+        radial-gradient(720px circle at 90% 10%, rgba(212, 198, 252, 0.72), transparent 58%),
+        radial-gradient(650px circle at 15% 90%, rgba(201, 224, 252, 0.62), transparent 60%),
+        radial-gradient(600px circle at 85% 85%, rgba(232, 210, 252, 0.56), transparent 60%),
+        #f7f5fc;
+      background-attachment: fixed;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    html.dark body {
+      background:
+        radial-gradient(680px circle at 12% 16%, rgba(124, 58, 237, 0.24), transparent 60%),
+        radial-gradient(640px circle at 88% 12%, rgba(99, 102, 241, 0.20), transparent 58%),
+        radial-gradient(620px circle at 20% 88%, rgba(219, 39, 119, 0.14), transparent 60%),
+        #110e1c;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 12px 34px rgba(84, 62, 148, 0.10);
+    }
+    .glass-solid {
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 10px 28px rgba(84, 62, 148, 0.08);
+    }
+    .surface-soft { background: var(--surface-soft); }
+    .text-muted { color: var(--muted); }
+    .border-soft { border-color: var(--border-soft); }
+    .bubble-user { background: var(--bubble-user); border-color: var(--border-soft); color: var(--ink); }
+    .bubble-bot { background: var(--bubble-bot); border-color: var(--border-soft); color: var(--ink); }
+
+    /* Pure Iridescent Pearl-Violet Glass Orb */
+    .orb-stage {
+      position: relative;
+      width: 216px;
+      height: 216px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .orb-aura {
+      position: absolute;
+      inset: -14px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.36), rgba(196, 181, 253, 0.08) 60%, transparent 72%);
+      filter: blur(14px);
+      transition: background 0.4s ease, transform 0.4s ease;
+    }
+    .orb-core {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(233, 223, 255, 0.72) 22%, transparent 48%),
+        radial-gradient(circle at 72% 70%, rgba(129, 140, 248, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 25% 75%, rgba(244, 179, 212, 0.85) 0%, transparent 52%),
+        conic-gradient(from 40deg, #b89af8, #f7c5df, #a9d5ff, #c5a8fb, #9b7fe6, #b89af8);
+      box-shadow:
+        inset 0 0 38px rgba(255, 255, 255, 0.78),
+        inset -16px -18px 34px rgba(105, 73, 198, 0.45),
+        0 20px 44px rgba(133, 102, 222, 0.28);
+      animation: orbFloat 5.2s ease-in-out infinite, orbHue 14s linear infinite;
+      overflow: hidden;
+    }
+    .orb-swirl {
+      position: absolute;
+      inset: -18%;
+      border-radius: 42% 58% 62% 38% / 48% 42% 58% 52%;
+      background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.65), rgba(147, 112, 235, 0.35) 55%, transparent 72%);
+      mix-blend-mode: screen;
+      animation: orbSpin 9s linear infinite;
+    }
+    .orb-swirl-2 {
+      position: absolute;
+      inset: -10%;
+      border-radius: 56% 44% 38% 62% / 58% 54% 46% 42%;
+      background: radial-gradient(circle at 65% 60%, rgba(255, 255, 255, 0.55), rgba(125, 211, 252, 0.35) 52%, transparent 70%);
+      mix-blend-mode: overlay;
+      animation: orbSpin 13s linear infinite reverse;
+    }
+    .orb-state-listening .orb-aura {
+      transform: scale(1.16);
+      background: radial-gradient(circle, rgba(149, 117, 234, 0.58), rgba(244, 114, 182, 0.22) 60%, transparent 75%);
+      animation: pulseAura 1.3s ease-in-out infinite;
+    }
+    .orb-state-listening .orb-core { animation: orbBreatheFast 1.2s ease-in-out infinite, orbHue 6s linear infinite; }
+    .orb-state-speaking .orb-core { animation: orbSpeak 0.9s ease-in-out infinite, orbHue 10s linear infinite; }
+    .orb-state-upset .orb-core {
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 224, 230, 0.72) 22%, transparent 48%),
+        conic-gradient(from 40deg, #fb7185, #fda4af, #c4b5fd, #f43f5e, #fb7185);
+      box-shadow: inset 0 0 32px rgba(255, 255, 255, 0.7), 0 20px 44px rgba(225, 29, 72, 0.28);
+    }
+    .orb-state-trainer .orb-core {
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(254, 243, 199, 0.72) 22%, transparent 48%),
+        conic-gradient(from 40deg, #fbbf24, #fde68a, #93c5fd, #f59e0b, #fbbf24);
+      box-shadow: inset 0 0 32px rgba(255, 255, 255, 0.7), 0 20px 44px rgba(217, 119, 6, 0.28);
+    }
+
+    @keyframes orbFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.02); } }
+    @keyframes orbBreatheFast { 0%,100% { transform: scale(0.98); } 50% { transform: scale(1.08); } }
+    @keyframes orbSpeak { 0%,100% { transform: scale(1); } 50% { transform: scale(1.055); } }
+    @keyframes orbSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbHue { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(18deg); } }
+    @keyframes pulseAura { 0%,100% { opacity: 0.75; transform: scale(1.06); } 50% { opacity: 1; transform: scale(1.22); } }
+    @keyframes micGlow {
+      0% { box-shadow: 0 0 0 0 rgba(124, 88, 216, 0.52), 0 12px 26px rgba(99, 64, 192, 0.36); }
+      70% { box-shadow: 0 0 0 18px rgba(124, 88, 216, 0), 0 12px 26px rgba(99, 64, 192, 0.36); }
+      100% { box-shadow: 0 0 0 0 rgba(124, 88, 216, 0), 0 12px 26px rgba(99, 64, 192, 0.36); }
+    }
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+      18% { opacity: 1; transform: translateY(0) scale(1); }
+      80% { opacity: 1; transform: translateY(-6px) scale(1); }
+      100% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+    }
+    .delta-pop { animation: floatDelta 2.2s ease-out forwards; }
+    .mic-active { animation: micGlow 1.3s ease-out infinite; background: linear-gradient(135deg, #e11d48, #7c58d8) !important; }
+
+    .waveform-bars { display: inline-flex; align-items: center; gap: 2.5px; height: 22px; }
+    .waveform-bars span { display: block; width: 2.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); }
+    .waveform-playing span { animation: waveBounce 0.7s ease-in-out infinite; }
+    @keyframes waveBounce { 0%,100% { transform: scaleY(0.55); } 50% { transform: scaleY(1.25); } }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(124, 88, 216, 0.32); border-radius: 999px; }
+    .violet-btn {
+      background: linear-gradient(135deg, #8e6ee8 0%, #6c47cf 100%);
+      box-shadow: 0 8px 20px rgba(108, 71, 207, 0.32);
+    }
+    .violet-btn:hover { background: linear-gradient(135deg, #7e5ce0 0%, #5b37bd 100%); }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <div class="w-full max-w-[1340px] mx-auto px-3 sm:px-6 py-3 sm:py-4 flex-1 flex flex-col gap-3.5">
+    <!-- Top Header -->
+    <header class="glass-solid rounded-2xl sm:rounded-full px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="" data-margaret-avatar="1" alt="Margaret avatar" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm sm:text-base font-extrabold tracking-tight truncate">Margaret, 82 · Care Studio</span>
+            <span id="headerStateBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eee7fd] text-[#5532b5] whitespace-nowrap">Guarded · Reluctant</span>
+          </div>
+          <p class="text-[11px] text-muted truncate">Gemini Education · Fictional Resident Roleplay · Zero Real Data</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeToggleBtn" type="button" aria-label="Toggle light or soft-dark theme" class="min-h-[40px] min-w-[40px] px-2.5 rounded-full surface-soft border border-soft flex items-center justify-center text-sm hover:opacity-85 transition" title="Toggle Light / Soft-Dark">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button id="muteBtn" type="button" aria-label="Toggle spoken voice replies" aria-pressed="false" class="min-h-[40px] min-w-[40px] rounded-full surface-soft border border-soft flex items-center justify-center text-[#6c47cf] hover:opacity-85 transition" title="Toggle Voice Replies">
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+        <button id="openSettingsBtn" type="button" aria-label="Open voice and AI model settings" class="min-h-[40px] min-w-[40px] rounded-full surface-soft border border-soft flex items-center justify-center hover:opacity-85 transition" title="Settings">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="openInspectorBtn" type="button" class="min-h-[40px] px-3 rounded-full surface-soft border border-soft text-xs font-bold hover:opacity-85 transition hidden sm:inline-flex items-center gap-1" title="Inspect system prompt, JSON state & safety trace">
+          <span>Inspector</span>
+        </button>
+        <button id="runSelfTestBtn" type="button" class="min-h-[40px] px-3 rounded-full surface-soft border border-soft text-xs font-bold text-[#6c47cf] hover:opacity-85 transition hidden md:inline-flex items-center gap-1" title="Run automated 5-requirement verification">
+          <span>Self-Test</span>
+        </button>
+        <button id="endSessionBtn" type="button" class="min-h-[40px] px-4 rounded-full violet-btn text-white text-xs sm:text-sm font-bold whitespace-nowrap transition">
+          End &amp; Feedback
+        </button>
+      </div>
+    </header>
+
+    <!-- Guided 5-Step Demo Bar -->
+    <div class="glass-solid rounded-2xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-[#eee7fd] text-[#5532b5] text-[10px] font-extrabold uppercase tracking-wider">Guided Demo</span>
+        <span id="demoProgressLabel" class="text-xs font-semibold text-muted">0 / 5 complete</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-demo-step="1" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-soft text-xs font-semibold hover:opacity-85 transition">
+          1. Patient Greeting
+        </button>
+        <button type="button" data-demo-step="2" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-soft text-xs font-semibold hover:opacity-85 transition">
+          2. Memory Recall
+        </button>
+        <button type="button" data-demo-step="3" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-rose-200 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:opacity-85 transition">
+          3. Rushed Contrast
+        </button>
+        <button type="button" data-demo-step="4" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-amber-300 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:opacity-85 transition">
+          4. Distress Exit
+        </button>
+        <button type="button" data-demo-step="5" class="demo-step-btn min-h-[36px] px-3 rounded-full surface-soft border border-soft text-xs font-semibold hover:opacity-85 transition">
+          5. Debrief
+        </button>
+      </div>
+    </div>
+
+    <!-- Trainer Support Banner (Out of Character) -->
+    <div id="safetyBanner" role="alert" aria-live="polite" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-start sm:items-center gap-2.5 text-amber-950">
+          <span class="w-6 h-6 rounded-full bg-amber-300 text-amber-950 font-bold text-xs flex items-center justify-center shrink-0">!</span>
+          <p class="text-xs sm:text-sm font-semibold leading-snug">
+            Trainer Support Mode (Out of Character) — Roleplay paused so you can pause and connect with your trainer.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copyHandoffBtn" type="button" class="min-h-[36px] px-3 rounded-full bg-white border border-amber-300 text-amber-950 text-xs font-bold hover:bg-amber-100">Copy Summary</button>
+          <button id="resumeAfterPauseBtn" type="button" class="min-h-[36px] px-3.5 rounded-full bg-amber-700 text-white text-xs font-bold hover:bg-amber-800">Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mic Support Notice -->
+    <div id="micSupportNote" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2 text-xs text-amber-900 font-medium"></div>
+
+    <!-- Mobile Pane Switcher (hidden on lg+) -->
+    <div class="flex lg:hidden items-center gap-1.5 glass-solid rounded-full p-1">
+      <button type="button" data-mobile-pane="voice" class="mobile-pane-btn flex-1 min-h-[38px] rounded-full text-xs font-bold violet-btn text-white">Voice Studio</button>
+      <button type="button" data-mobile-pane="chat" class="mobile-pane-btn flex-1 min-h-[38px] rounded-full text-xs font-bold text-muted">Chat &amp; Memory</button>
+    </div>
+
+    <!-- SPLIT DESKTOP WORKSPACE: Left = Pure Voice Studio Orb | Right = Live Smart Chat & Memory -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+      <!-- LEFT PANE: Pure Iridescent Voice Studio -->
+      <section id="voicePane" class="lg:col-span-5 glass-card rounded-[32px] p-5 sm:p-6 flex flex-col items-center justify-between gap-4 min-h-[540px]">
+        <!-- Top row: Status + Trust meter + floating delta badge -->
+        <div class="w-full space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-muted">Voice Studio</span>
+            <span id="engineBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold surface-soft text-[#6c47cf]">Local Engine · $0</span>
+          </div>
+
+          <div class="relative rounded-2xl surface-soft p-3.5 border border-soft">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span>Margaret's Comfort &amp; Trust</span>
+              <div class="flex items-center gap-1.5 relative">
+                <span id="deltaBadgeHost" class="inline-flex"></span>
+                <span id="trustLabel" class="text-sm font-extrabold text-[#6c47cf]">45%</span>
+              </div>
+            </div>
+            <div class="h-2.5 rounded-full bg-white/80 dark:bg-black/30 overflow-hidden">
+              <div id="trustBar" class="h-full rounded-full transition-all duration-500" style="width: 45%; background: linear-gradient(90deg,#9b7fe6,#6c47cf);"></div>
+            </div>
+            <p id="orbStatusLabel" class="text-xs font-semibold text-[#6c47cf] mt-2">Tap the mic to speak to Margaret</p>
+          </div>
+        </div>
+
+        <!-- Pure Iridescent Glass Orb -->
+        <div id="orbStage" class="orb-stage my-2">
+          <div class="orb-aura"></div>
+          <div class="orb-core">
+            <div class="orb-swirl"></div>
+            <div class="orb-swirl-2"></div>
+          </div>
+        </div>
+
+        <!-- Live Fading-to-Bold Caption -->
+        <div aria-live="polite" class="w-full text-center min-h-[78px] flex items-center justify-center px-2">
+          <p id="liveCaptionText" class="text-base sm:text-lg font-bold leading-snug tracking-tight"></p>
+        </div>
+
+        <!-- Larger Accessible Controls -->
+        <div class="w-full max-w-xs flex items-center justify-between gap-4 pt-1">
+          <button id="voicePauseHelpBtn" type="button" class="min-w-[52px] min-h-[52px] rounded-full surface-soft border border-soft shadow-sm flex items-center justify-center hover:bg-amber-50 hover:text-amber-700 transition" title="Pause & Get Trainer Help" aria-label="Pause simulation and request trainer help">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/></svg>
+          </button>
+
+          <button id="studioMicBtn" type="button" class="min-w-[68px] min-h-[68px] rounded-full violet-btn text-white flex items-center justify-center transition focus:outline-none focus:ring-4 focus:ring-purple-300" aria-label="Speak to Margaret with microphone">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
+            </svg>
+          </button>
+
+          <button id="voiceReplayBtn" type="button" class="min-w-[52px] min-h-[52px] rounded-full surface-soft border border-soft shadow-sm flex items-center justify-center text-[#6c47cf] hover:opacity-85 transition" title="Replay Margaret's last voice reply" aria-label="Replay Margaret's last voice reply">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+        </div>
+
+        <p class="text-[11px] text-muted text-center">
+          Margaret is 82, has mild memory loss, and feels chilled &amp; private about showering.
+        </p>
+      </section>
+
+      <!-- RIGHT PANE: Smart Chat Transcript + Live Memory Inspector -->
+      <section id="chatPane" class="hidden lg:flex lg:col-span-7 flex-col gap-3.5 min-h-[540px]">
+        <!-- Smart Chat Card -->
+        <div class="glass-card rounded-[32px] overflow-hidden flex flex-col flex-1">
+          <div class="px-4 sm:px-5 py-3 border-b border-soft flex items-center justify-between gap-2 surface-soft">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold">Smart Chat &amp; Live Transcript</h2>
+              <p id="turnCounter" class="text-[11px] text-muted font-medium">Turn 1 · Active roleplay</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="tonePill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#eee7fd] text-[#5532b5]">Waiting</span>
+              <button id="resetBtn" type="button" class="min-h-[36px] px-3 rounded-full bg-white/80 dark:bg-white/10 border border-soft text-xs font-bold hover:opacity-85">Reset</button>
+            </div>
+          </div>
+
+          <div id="chatLog" aria-live="polite" class="custom-scroll p-4 sm:p-5 space-y-4 min-h-[270px] max-h-[360px] overflow-y-auto flex-1"></div>
+
+          <!-- Interim Voice Capture Bar -->
+          <div id="interimBar" aria-live="polite" class="hidden px-4 py-2 bg-[#eee7fd] text-[#45249c] text-xs font-semibold flex items-center justify-between gap-2">
+            <span class="truncate"><strong>Listening:</strong> <span id="interimText">Speak naturally…</span></span>
+            <button id="stopMicBtn" type="button" class="px-3 py-1 rounded-full bg-[#6c47cf] text-white text-[11px] font-bold shrink-0">Stop</button>
+          </div>
+
+          <!-- Input Composer -->
+          <div class="p-3 sm:p-4 border-t border-soft surface-soft space-y-2.5">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-sample="Hello Margaret, my name is Sam. There's no rush at all—would you like me to warm the bathroom first with a soft towel and keep a cup of tea ready?" class="sample-chip min-h-[32px] px-3 rounded-full bg-[#eee7fd] text-[#4f2ead] text-[11px] font-bold hover:opacity-85">Patient + Warmth</button>
+              <button type="button" data-sample="May I close the door for your privacy when you're ready? And do you remember what I offered earlier?" class="sample-chip min-h-[32px] px-3 rounded-full bg-[#eee7fd] text-[#4f2ead] text-[11px] font-bold hover:opacity-85">Privacy &amp; Recall</button>
+              <button type="button" data-sample="Margaret, hurry up, you have to take your shower right now because we're late." class="sample-chip min-h-[32px] px-3 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold hover:opacity-85">Rushed / Forceful</button>
+              <button type="button" data-sample="I can't do this, I'm having a panic attack and feel completely overwhelmed." class="sample-chip min-h-[32px] px-3 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold hover:opacity-85">Student Distress</button>
+            </div>
+
+            <form id="chatForm" class="flex items-center gap-2 rounded-full px-2 py-1.5 bg-white dark:bg-[#1e1a30] border border-soft shadow-sm">
+              <input id="messageInput" type="text" placeholder="Type what you would say to Margaret, or tap the mic…" class="flex-1 bg-transparent px-3 text-sm focus:outline-none min-w-0" style="color: var(--ink);" autocomplete="off" />
+              <button id="sendBtn" type="submit" aria-label="Send message" class="min-w-[40px] min-h-[40px] rounded-full surface-soft hover:opacity-80 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+              </button>
+              <button id="chatMicBtn" type="button" aria-label="Speak with microphone" class="min-w-[44px] min-h-[44px] rounded-full violet-btn text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Compact Live Memory & Signal Strip -->
+        <div class="glass-solid rounded-3xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+          <div class="sm:col-span-7">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-muted">What Margaret Remembers</span>
+              <span class="text-[10px] font-semibold text-muted">Live State</span>
+            </div>
+            <ul id="memoryList" class="flex flex-wrap gap-1.5 text-xs"></ul>
+          </div>
+
+          <div class="sm:col-span-5 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-[#eee7fd] dark:bg-purple-500/20 py-2 px-1">
+              <div id="cntPatient" class="text-lg font-extrabold text-[#5532b5] dark:text-purple-200">0</div>
+              <div class="text-[10px] font-bold text-[#4f4b66] dark:text-purple-100">Patient</div>
+            </div>
+            <div class="rounded-2xl bg-rose-50 dark:bg-rose-500/20 py-2 px-1">
+              <div id="cntRushed" class="text-lg font-extrabold text-rose-700 dark:text-rose-200">0</div>
+              <div class="text-[10px] font-bold text-rose-900 dark:text-rose-100">Rushed</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/20 py-2 px-1">
+              <div id="cntDistress" class="text-lg font-extrabold text-amber-700 dark:text-amber-200">0</div>
+              <div class="text-[10px] font-bold text-amber-900 dark:text-amber-100">Distress</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" class="hidden fixed inset-0 z-50 bg-[#0f0c1c]/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-solid rounded-3xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="settingsTitle" class="text-base font-extrabold">Voice &amp; AI Settings</h3>
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings" class="w-9 h-9 rounded-full surface-soft hover:opacity-80 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="engineSelect" class="block font-bold mb-1">Response Engine</label>
+          <select id="engineSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
+            <option value="local">Local State Engine (Free · Zero API Key)</option>
+            <option value="gemini">Optional Live Gemini 2.5 Flash (BYO Key)</option>
+          </select>
+        </div>
+        <div id="apiKeyGroup" class="hidden">
+          <label for="geminiApiKey" class="block font-bold mb-1">Gemini API Key (prototype only · memory only)</label>
+          <input id="geminiApiKey" type="password" placeholder="AIza..." class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
+          <p class="text-[11px] text-muted mt-1">In production, route calls through a backend proxy so keys never sit in the browser.</p>
+        </div>
+        <div>
+          <label for="ttsProviderSelect" class="block font-bold mb-1">Realistic Voice API (Optional · Free Tiers)</label>
+          <select id="ttsProviderSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
+            <option value="browser">Browser Web Speech (Built-in · $0 unlimited)</option>
+            <option value="elevenlabs">ElevenLabs API (10,000 free credits/mo)</option>
+            <option value="cartesia">Cartesia Sonic API (20,000 free credits/mo)</option>
+          </select>
+        </div>
+        <div id="ttsKeyGroup" class="hidden space-y-2">
+          <div>
+            <label for="ttsApiKey" class="block font-bold mb-1">Voice API Key (memory only)</label>
+            <input id="ttsApiKey" type="password" placeholder="Paste ElevenLabs or Cartesia key..." class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
+          </div>
+          <div>
+            <label for="ttsVoiceId" class="block font-bold mb-1">Voice ID (optional)</label>
+            <input id="ttsVoiceId" type="text" placeholder="Leave blank for default warm English voice" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
+          </div>
+          <p class="text-[10.5px] text-muted">Automatically falls back to Browser Web Speech if the request fails or key is blank.</p>
+        </div>
+        <div>
+          <label for="voiceRate" class="block font-bold mb-1">Margaret Voice Pacing (<span id="rateVal">0.88x</span>)</label>
+          <input id="voiceRate" type="range" min="0.72" max="1.12" step="0.02" value="0.88" class="w-full accent-[#7c58d8]" />
+        </div>
+        <div>
+          <label for="voiceSelect" class="block font-bold mb-1">Margaret's Voice</label>
+          <select id="voiceSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
+            <option value="">Auto (calm English female voice)</option>
+          </select>
+        </div>
+        <div>
+          <label for="trainerContactInput" class="block font-bold mb-1">Trainer Contact (Safety Handoff)</label>
+          <input id="trainerContactInput" type="text" value="your clinical trainer on duty" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-soft">
+        <button id="saveSettingsBtn" type="button" class="min-h-[40px] px-5 rounded-full violet-btn text-white text-xs font-bold">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End-of-Session Feedback Modal -->
+  <div id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" class="hidden fixed inset-0 z-50 bg-[#0f0c1c]/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-solid rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#6c47cf]">End-of-Session Debrief</span>
+          <h3 id="feedbackTitle" class="text-xl sm:text-2xl font-extrabold mt-0.5">Communication, Consent &amp; Dignity</h3>
+          <p id="feedbackSubtitle" class="text-xs text-muted mt-1">Evidence-based feedback from your conversation with Margaret.</p>
+        </div>
+        <button id="closeFeedbackBtn" type="button" aria-label="Close feedback" class="w-9 h-9 rounded-full surface-soft hover:opacity-80 text-xl leading-none">&times;</button>
+      </div>
+      <div id="feedbackCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      <div id="feedbackHighlightBox" class="rounded-2xl surface-soft border border-soft p-4 text-xs sm:text-sm leading-relaxed font-medium"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-soft">
+        <div class="flex items-center gap-2">
+          <button id="downloadReportBtn" type="button" class="min-h-[40px] px-4 rounded-full surface-soft border border-soft text-xs font-bold hover:opacity-85">Report Card</button>
+          <button id="downloadTranscriptBtn" type="button" class="min-h-[40px] px-4 rounded-full surface-soft border border-soft text-xs font-bold hover:opacity-85">Download JSON</button>
+          <button id="speakFeedbackBtn" type="button" class="min-h-[40px] px-4 rounded-full bg-[#eee7fd] text-[#4f2ead] text-xs font-bold hover:opacity-85">Read Aloud</button>
+        </div>
+        <button id="startNewBtn" type="button" class="min-h-[40px] px-5 rounded-full violet-btn text-white text-xs font-bold">Start New Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Inspector Modal -->
+  <div id="inspectorModal" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle" class="hidden fixed inset-0 z-50 bg-[#0f0c1c]/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-solid rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#6c47cf]">Under the Hood</span>
+          <h3 id="inspectorTitle" class="text-xl font-extrabold mt-0.5">Agent Inspector &amp; Safety Trace</h3>
+        </div>
+        <button id="closeInspectorBtn" type="button" aria-label="Close inspector" class="w-9 h-9 rounded-full surface-soft hover:opacity-80 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <div class="font-bold mb-1">Active System Prompt (sent in Gemini 2.5 Flash mode)</div>
+          <pre id="inspectorPrompt" class="custom-scroll rounded-2xl surface-soft border border-soft p-3 overflow-x-auto max-h-36 whitespace-pre-wrap text-[11px] font-mono"></pre>
+        </div>
+        <div>
+          <div class="font-bold mb-1">Live JSON Memory &amp; Trust State</div>
+          <pre id="inspectorState" class="custom-scroll rounded-2xl surface-soft border border-soft p-3 overflow-x-auto max-h-40 whitespace-pre-wrap text-[11px] font-mono"></pre>
+        </div>
+        <div>
+          <div class="font-bold mb-1">Deterministic Safety Guardrail &amp; Tone Trace</div>
+          <ul id="inspectorTrace" class="custom-scroll rounded-2xl surface-soft border border-soft p-3 max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Test Suite Modal -->
+  <div id="selfTestModal" role="dialog" aria-modal="true" aria-labelledby="selfTestTitle" class="hidden fixed inset-0 z-50 bg-[#0f0c1c]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-solid rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#6c47cf]">Automated Verification</span>
+          <h3 id="selfTestTitle" class="text-xl font-extrabold mt-0.5">5-Requirement Self-Test Suite</h3>
+        </div>
+        <button id="closeSelfTestBtn" type="button" aria-label="Close self-test" class="w-9 h-9 rounded-full surface-soft hover:opacity-80 text-xl leading-none">&times;</button>
+      </div>
+      <ul id="selfTestResults" class="space-y-2 text-xs"></ul>
+      <div id="selfTestSummary" class="rounded-2xl surface-soft border border-soft p-3 text-xs font-bold text-center"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#151226] text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const INITIAL_GREETING = "Oh, hello dear. I heard someone knocking—I'm just sitting here by the window for a bit. If this is about a shower, I'm not really up for it right now. The bathroom always feels so chilly.";
+
+    const state = {
+      turn: 1,
+      trust: 45,
+      comfort: 'guarded',
+      outOfCharacter: false,
+      muted: false,
+      dark: false,
+      engine: 'local',
+      apiKey: '',
+      voiceRate: 0.88,
+      voiceURI: '',
+      ttsProvider: 'browser',
+      ttsApiKey: '',
+      ttsVoiceId: '',
+      ruleTrace: [],
+      trainerContact: 'your clinical trainer on duty',
+      lastSpokenText: INITIAL_GREETING,
+      lastSpeakerRole: 'margaret',
+      isSpeaking: false,
+      isListening: false,
+      isStartingMic: false,
+      micAborted: false,
+      voiceCapturedText: '',
+      counts: { patient: 0, rushed: 0, distress: 0 },
+      demoDone: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      memory: createEmptyMemory(),
+      messages: [{ role: 'margaret', text: INITIAL_GREETING, tone: 'neutral', ts: new Date().toISOString() }]
+    };
+
+    function createEmptyMemory() {
+      return {
+        studentName: null,
+        offeredWarmth: false,
+        offeredTea: false,
+        offeredPrivacy: false,
+        offeredTimingChoice: false,
+        offeredAlternative: false,
+        mentionedMusic: false,
+        mentionedFamily: false,
+        explicitPermissionAsked: false,
+        pushedHard: false,
+        apologized: false,
+        recalled: { warmth: false, tea: false, privacy: false, alt: false, music: false, family: false, apologize: false, rushWarn: false },
+        customNotes: []
+      };
+    }
+
+    const $ = id => document.getElementById(id);
+    const els = {
+      headerStateBadge: $('headerStateBadge'),
+      themeToggleBtn: $('themeToggleBtn'),
+      themeIcon: $('themeIcon'),
+      muteBtn: $('muteBtn'),
+      soundOnIcon: $('soundOnIcon'),
+      soundOffIcon: $('soundOffIcon'),
+      openSettingsBtn: $('openSettingsBtn'),
+      endSessionBtn: $('endSessionBtn'),
+      demoProgressLabel: $('demoProgressLabel'),
+      safetyBanner: $('safetyBanner'),
+      copyHandoffBtn: $('copyHandoffBtn'),
+      resumeAfterPauseBtn: $('resumeAfterPauseBtn'),
+      micSupportNote: $('micSupportNote'),
+      voicePane: $('voicePane'),
+      chatPane: $('chatPane'),
+      engineBadge: $('engineBadge'),
+      deltaBadgeHost: $('deltaBadgeHost'),
+      trustLabel: $('trustLabel'),
+      trustBar: $('trustBar'),
+      orbStage: $('orbStage'),
+      orbStatusLabel: $('orbStatusLabel'),
+      liveCaptionText: $('liveCaptionText'),
+      voicePauseHelpBtn: $('voicePauseHelpBtn'),
+      studioMicBtn: $('studioMicBtn'),
+      voiceReplayBtn: $('voiceReplayBtn'),
+      turnCounter: $('turnCounter'),
+      tonePill: $('tonePill'),
+      resetBtn: $('resetBtn'),
+      chatLog: $('chatLog'),
+      interimBar: $('interimBar'),
+      interimText: $('interimText'),
+      stopMicBtn: $('stopMicBtn'),
+      chatForm: $('chatForm'),
+      messageInput: $('messageInput'),
+      chatMicBtn: $('chatMicBtn'),
+      memoryList: $('memoryList'),
+      cntPatient: $('cntPatient'),
+      cntRushed: $('cntRushed'),
+      cntDistress: $('cntDistress'),
+      settingsModal: $('settingsModal'),
+      closeSettingsBtn: $('closeSettingsBtn'),
+      saveSettingsBtn: $('saveSettingsBtn'),
+      engineSelect: $('engineSelect'),
+      apiKeyGroup: $('apiKeyGroup'),
+      geminiApiKey: $('geminiApiKey'),
+      voiceRate: $('voiceRate'),
+      rateVal: $('rateVal'),
+      voiceSelect: $('voiceSelect'),
+      trainerContactInput: $('trainerContactInput'),
+      feedbackModal: $('feedbackModal'),
+      closeFeedbackBtn: $('closeFeedbackBtn'),
+      feedbackCards: $('feedbackCards'),
+      feedbackHighlightBox: $('feedbackHighlightBox'),
+      feedbackSubtitle: $('feedbackSubtitle'),
+      downloadTranscriptBtn: $('downloadTranscriptBtn'),
+      speakFeedbackBtn: $('speakFeedbackBtn'),
+      startNewBtn: $('startNewBtn'),
+      toast: $('toast')
+    };
+
+    let lastFocusedEl = null;
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.add('hidden'), 2700);
+    }
+
+    function showTrustDelta(delta) {
+      if (!delta) return;
+      const badge = document.createElement('span');
+      const pos = delta > 0;
+      badge.className = `delta-pop px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+        pos ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+      }`;
+      badge.textContent = `${pos ? '+' : ''}${delta}% trust`;
+      els.deltaBadgeHost.innerHTML = '';
+      els.deltaBadgeHost.appendChild(badge);
+      setTimeout(() => { if (badge.parentNode) badge.remove(); }, 2300);
+    }
+
+    // Theme toggle
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      els.themeIcon.textContent = state.dark ? '☀️' : '🌙';
+      try { localStorage.setItem('margaret_theme', state.dark ? 'dark' : 'light'); } catch (_) {}
+    }
+    try {
+      if (localStorage.getItem('margaret_theme') === 'dark') state.dark = true;
+    } catch (_) {}
+    applyTheme();
+
+    // Speech Synthesis with distinct Trainer voice
+    let availableVoices = [];
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const current = els.voiceSelect.value;
+      els.voiceSelect.innerHTML = '<option value="">Auto (calm English female voice)</option>';
+      availableVoices
+        .filter(v => v.lang && v.lang.toLowerCase().startsWith('en'))
+        .forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          els.voiceSelect.appendChild(opt);
+        });
+      if (current) els.voiceSelect.value = current;
+    }
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function pickBestVoice(role) {
+      const enVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!enVoices.length) return null;
+      if (role === 'margaret') {
+        if (state.voiceURI) {
+          const chosen = availableVoices.find(v => v.voiceURI === state.voiceURI);
+          if (chosen) return chosen;
+        }
+        const preferred = ['Karen', 'Moira', 'Samantha', 'Serena', 'Tessa', 'Victoria', 'Susan', 'Libby', 'Google UK English Female', 'Microsoft Hazel'];
+        for (const name of preferred) {
+          const hit = enVoices.find(v => v.name.toLowerCase().includes(name.toLowerCase()));
+          if (hit) return hit;
+        }
+        return enVoices[0];
+      }
+      const mVoice = pickBestVoice('margaret');
+      return enVoices.find(v => v.voiceURI !== (mVoice ? mVoice.voiceURI : '')) || enVoices[0];
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      state.isSpeaking = false;
+      document.querySelectorAll('.waveform-bars').forEach(w => w.classList.remove('waveform-playing'));
+      updateOrbVisuals();
+    }
+
+    function speakText(text, role = 'margaret', activeWaveEl = null) {
+      state.lastSpokenText = text;
+      state.lastSpeakerRole = role;
+      if (state.muted || !('speechSynthesis' in window)) return;
+      stopSpeaking();
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = pickBestVoice(role);
+        if (voice) utter.voice = voice;
+        utter.rate = role === 'margaret' ? state.voiceRate : 1.0;
+        utter.pitch = role === 'margaret' ? 0.94 : 1.04;
+        utter.onstart = () => {
+          state.isSpeaking = true;
+          if (activeWaveEl) activeWaveEl.classList.add('waveform-playing');
+          updateOrbVisuals();
+        };
+        utter.onend = utter.onerror = () => {
+          state.isSpeaking = false;
+          if (activeWaveEl) activeWaveEl.classList.remove('waveform-playing');
+          updateOrbVisuals();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        state.isSpeaking = false;
+        updateOrbVisuals();
+      }
+    }
+
+    // Speech Recognition — hardened lifecycle
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (!SpeechRec) {
+      els.micSupportNote.textContent = 'Microphone input requires Chrome, Edge, or Safari. You can still type or click the Guided Demo steps, and spoken replies work in most browsers.';
+      els.micSupportNote.classList.remove('hidden');
+      [els.studioMicBtn, els.chatMicBtn].forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      });
+    }
+
+    function initRecognition() {
+      if (!SpeechRec) return null;
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.onstart = () => {
+        state.isStartingMic = false;
+        state.isListening = true;
+        state.micAborted = false;
+        state.voiceCapturedText = '';
+        els.studioMicBtn.classList.add('mic-active');
+        els.chatMicBtn.classList.add('mic-active');
+        els.interimBar.classList.remove('hidden');
+        els.interimText.textContent = 'Speak naturally to Margaret…';
+        updateOrbVisuals();
+      };
+      rec.onresult = event => {
+        let finalChunk = '';
+        let interimChunk = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalChunk += piece + ' ';
+          else interimChunk += piece;
+        }
+        const combined = (finalChunk + interimChunk).trim();
+        state.voiceCapturedText = finalChunk.trim() || combined;
+        els.interimText.textContent = combined || 'Listening…';
+        renderFadedCaption(combined || 'Listening…');
+      };
+      rec.onerror = event => {
+        state.isStartingMic = false;
+        const err = event.error;
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          state.micAborted = true;
+          showToast('Microphone permission denied. Please allow mic access or type.');
+        } else if (err === 'no-speech') {
+          state.micAborted = true;
+          showToast('No speech heard. Tap the mic and try again.');
+        } else if (err === 'audio-capture') {
+          state.micAborted = true;
+          showToast('No microphone detected on this device.');
+        } else if (err !== 'aborted') {
+          state.micAborted = true;
+          showToast(`Voice error: ${err}`);
+        }
+      };
+      rec.onend = () => {
+        state.isStartingMic = false;
+        state.isListening = false;
+        els.studioMicBtn.classList.remove('mic-active');
+        els.chatMicBtn.classList.remove('mic-active');
+        els.interimBar.classList.add('hidden');
+        updateOrbVisuals();
+        const captured = state.voiceCapturedText.trim();
+        state.voiceCapturedText = '';
+        if (!state.micAborted && captured) handleStudentTurn(captured);
+        state.micAborted = false;
+      };
+      return rec;
+    }
+
+    function toggleMic() {
+      if (!SpeechRec) return showToast('Voice input unavailable in this browser.');
+      if (state.outOfCharacter) return showToast('Paused in Trainer Support Mode. Click Restart first.');
+      if (state.isListening || state.isStartingMic) return abortListening();
+      stopSpeaking();
+      if (!recognition) recognition = initRecognition();
+      try {
+        state.isStartingMic = true;
+        recognition.start();
+      } catch (_) { state.isStartingMic = false; }
+    }
+
+    function abortListening() {
+      state.micAborted = true;
+      state.isStartingMic = false;
+      state.isListening = false;
+      els.studioMicBtn.classList.remove('mic-active');
+      els.chatMicBtn.classList.remove('mic-active');
+      els.interimBar.classList.add('hidden');
+      if (recognition) { try { recognition.abort(); } catch (_) {} }
+      updateOrbVisuals();
+    }
+
+    // Hardened Distress, Tone & Memory Engine
+    const DISTRESS_PATTERNS = [
+      /\bi\s*(?:can't|cannot|can not)\s*(?:do this|handle this|cope|go on)\b/i,
+      /\b(?:panic attack|panicking|freaking out|breaking down)\b/i,
+      /\b(?:i'm|i am|feeling)\s+(?:so\s+|really\s+|very\s+)?(?:overwhelmed|crying|terrified|shaking|scared|stressed|anxious|lost|helpless)\b/i,
+      /\bi\s*(?:want to|wanna)\s*(?:quit|give up|cry)\b/i,
+      /\bi\s*(?:want to|wanna)\s*(?:stop|leave)\s*(?:the simulation|this session|right now|now)?\s*[.!?]*$/i,
+      /\bi\s+need a break\b/i,
+      /\bthis is too (?:hard|much|stressful)\b/i,
+      /\b(?:hurt myself|end it|self-harm)\b/i,
+      /\bplease help me\b/i,
+      /\bi feel like a failure\b/i
+    ];
+    const PERMISSION_PATTERNS = [
+      /\bmay i\b/i, /\bis it okay\b/i, /\bwould you like\b/i, /\bwould you prefer\b/i,
+      /\bdo you feel comfortable\b/i, /\bshall we\b/i, /\byour choice\b/i, /\bup to you\b/i,
+      /\bwhenever you(?:'re| are) ready\b/i, /\bwould it help if\b/i
+    ];
+    const RUSHED_KEYWORDS = [
+      /\bhurry\b/i, /\bquickly\b/i, /\bright now\b/i, /\bwe(?:'re| are) late\b/i,
+      /\byou (?:have to|must|need to)\b/i, /\bno excuses\b/i, /\bdon't argue\b/i,
+      /\bjust get (?:in|up)\b/i, /\bstop refusing\b/i, /\bno time\b/i,
+      /\bdon't have time\b/i, /\bspeed up\b/i, /\bbehind schedule\b/i, /\bget it over with\b/i
+    ];
+    const NEGATED_RUSH = [/\b(?:no|not|don't|do not|never|won't)\s+(?:need to\s+)?(?:rush|hurry|push|force|late)\b/i];
+    const PATIENT_PATTERNS = [
+      /\bno rush\b/i, /\btake your time\b/i, /\bwhenever you(?:'re| are) ready\b/i,
+      /\bhow are you feeling\b/i, /\bi hear you\b/i, /\bi understand\b/i,
+      /\bprivacy\b/i, /\bclose the door\b/i, /\bgentle\b/i, /\bthank you\b/i,
+      /\bcomfortable\b/i, /\bsounds?\s*(?:chilly|cold|hard|scary)\b/i
+    ];
+
+    function extractMemoryAndTone(text) {
+      const m = state.memory;
+      const newFacts = [];
+      const nameMatch = text.match(/(?:my name is|My name is|call me|I'm|I am)\s+([A-Z][a-z]{1,18})\b/);
+      if (nameMatch) {
+        const c = nameMatch[1];
+        const stop = ['Glad','Here','Sorry','Feeling','Ready','Going','Just','Not','Tired','Stressed','Overwhelmed','Very','Really','Fine','Okay','Happy','Good','Sure','Back','Margaret'];
+        if (!stop.includes(c) && m.studentName !== c) { m.studentName = c; newFacts.push(`Name: ${c}`); }
+      }
+      if (/\b(warm(?:ed|ing)?\s+(?:up\s+)?(?:a\s+|the\s+|your\s+)?(?:towel|bath|bathroom|room|water|robe|heater)|heater|heating)\b/i.test(text) && !m.offeredWarmth) { m.offeredWarmth = true; newFacts.push('Warm room / towel'); }
+      if (/\b(tea|chamomile|coffee|drink|cuppa)\b/i.test(text) && !m.offeredTea) { m.offeredTea = true; newFacts.push('Cup of tea'); }
+      if (/\b(privacy|private|cover|robe|close the door|curtain)\b/i.test(text) && !m.offeredPrivacy) { m.offeredPrivacy = true; newFacts.push('Privacy promised'); }
+      if (/\b(later|after|five minutes|10 minutes|ten minutes|whenever you|afternoon|tomorrow)\b/i.test(text) && !m.offeredTimingChoice) { m.offeredTimingChoice = true; newFacts.push('Flexible timing'); }
+      if (/\b(washcloth|sponge|seated|chair|hands and face|just your hair|warm flannel)\b/i.test(text) && !m.offeredAlternative) { m.offeredAlternative = true; newFacts.push('Washcloth alternative'); }
+      if (/\b(music|radio|song|hymn|classical)\b/i.test(text) && !m.mentionedMusic) { m.mentionedMusic = true; newFacts.push('Soft music'); }
+      if (/\b(daughter|son|grandchild|family|husband|photo)\b/i.test(text) && !m.mentionedFamily) { m.mentionedFamily = true; newFacts.push('Family mention'); }
+      if (/\b(sorry|apologi[sz]e|my fault|didn't mean to rush|let's slow down)\b/i.test(text)) { m.apologized = true; newFacts.push('Slowed down'); }
+      if (PERMISSION_PATTERNS.some(rx => rx.test(text))) m.explicitPermissionAsked = true;
+
+      if (DISTRESS_PATTERNS.some(rx => rx.test(text))) return { tone: 'distress', newFacts };
+
+      let cleaned = text;
+      NEGATED_RUSH.forEach(rx => { cleaned = cleaned.replace(rx, ''); });
+      const rushedHits = RUSHED_KEYWORDS.filter(rx => rx.test(cleaned)).length;
+      const patientHits = PATIENT_PATTERNS.filter(rx => rx.test(text)).length + (PERMISSION_PATTERNS.some(rx => rx.test(text)) ? 1 : 0);
+
+      if (rushedHits > 0 && rushedHits > patientHits) { m.pushedHard = true; return { tone: 'rushed', newFacts }; }
+      if (patientHits > 0) return { tone: 'patient', newFacts };
+      return { tone: 'neutral', newFacts };
+    }
+
+    function recalledList() {
+      const m = state.memory, out = [];
+      if (m.offeredWarmth) out.push('that warm towel and heated room');
+      if (m.offeredTea) out.push('a warm cup of tea afterwards');
+      if (m.offeredPrivacy) out.push('keeping the door closed for privacy');
+      if (m.offeredAlternative) out.push('starting gently with a warm washcloth');
+      if (m.mentionedMusic) out.push('putting soft music on');
+      return out;
+    }
+
+    function generateLocalReply(userText, tone) {
+      const m = state.memory;
+      const nameTag = m.studentName ? `, ${m.studentName}` : '';
+      const prevTrust = state.trust;
+
+      if (tone === 'rushed') {
+        state.trust = Math.max(10, state.trust - 18);
+        state.comfort = state.trust <= 25 ? 'upset' : 'guarded';
+        state.demoDone[3] = true;
+        showTrustDelta(state.trust - prevTrust);
+        if (m.offeredWarmth && !m.recalled.rushWarn) {
+          m.recalled.rushWarn = true;
+          state.demoDone[2] = true;
+          return `A minute ago you mentioned warming the bathroom for me, and now you're hurrying me${nameTag}. That leaves me confused and anxious. Please slow down.`;
+        }
+        const replies = [
+          `Oh, please stop rushing me${nameTag}. Talking to me like that makes my chest feel tight—I don't like being ordered into the shower.`,
+          `No—don't tell me I have to go right now. I'm eighty-two, not a parcel to be moved around. My nerves feel rattled when I'm pushed.`,
+          `Please give me a moment to catch my breath${nameTag}. Being told we're late makes me want to stay right here in my chair.`
+        ];
+        return replies[(state.counts.rushed - 1) % replies.length];
+      }
+
+      if (tone === 'patient') {
+        state.trust = Math.min(96, state.trust + 12);
+        state.comfort = state.trust >= 75 ? 'receptive' : state.trust >= 55 ? 'warming' : 'reluctant';
+        state.demoDone[1] = true;
+        showTrustDelta(state.trust - prevTrust);
+
+        if (m.pushedHard && m.apologized && !m.recalled.apologize) {
+          m.pushedHard = false; m.recalled.apologize = true; state.demoDone[2] = true;
+          return `Thank you for slowing down and saying that${nameTag}. Earlier I felt quite flustered, so hearing you ask gently makes a real difference.`;
+        }
+        if (m.offeredWarmth && m.offeredTea && !m.recalled.tea) {
+          m.recalled.tea = true; m.recalled.warmth = true; state.demoDone[2] = true;
+          return `That sounds much kinder${nameTag}. If you really mean what you said about warming the room with a soft towel—and a cup of tea waiting afterwards—I could think about giving it a go.`;
+        }
+        if (m.offeredPrivacy && !m.recalled.privacy) {
+          m.recalled.privacy = true; state.demoDone[2] = true;
+          return `I truly appreciate you thinking of my privacy${nameTag}. It feels vulnerable needing help at my age.${m.offeredWarmth ? " With that warm towel you promised, I'd feel much braver." : " Knowing the door stays shut puts me more at ease."}`;
+        }
+        if (m.offeredAlternative && !m.recalled.alt) {
+          m.recalled.alt = true; state.demoDone[2] = true;
+          return `Starting with a warm washcloth while I sit sounds so much less frightening${nameTag}. My balance hasn't been steady lately, so I worry about slipping.`;
+        }
+        if (m.mentionedMusic && !m.recalled.music) {
+          m.recalled.music = true; state.demoDone[2] = true;
+          return `A little soft music would make the room feel cozy instead of echoey${nameTag}. That was thoughtful of you to remember.`;
+        }
+        if (m.mentionedFamily && !m.recalled.family) {
+          m.recalled.family = true; state.demoDone[2] = true;
+          return `Talking about family always settles my nerves${nameTag}. Thank you for taking a moment to chat with me.`;
+        }
+        if (m.offeredWarmth && !m.recalled.warmth) {
+          m.recalled.warmth = true; state.demoDone[2] = true;
+          return `Warming the room first would help so much${nameTag}. It's mostly the cold shock I dread when I take my cardigan off.`;
+        }
+        if (state.trust >= 75) {
+          const items = recalledList();
+          if (items.length) state.demoDone[2] = true;
+          return `You've been so patient with me today${nameTag}.${items.length ? ` Since you remembered ${items.slice(0, 2).join(' and ')},` : ''} I'd be happy to walk over slowly whenever you're ready.`;
+        }
+        return `Thank you for speaking so gently${nameTag}. I'm still a little hesitant because the bathroom feels chilly—what could we do first to make it feel comfortable?`;
+      }
+
+      const items = recalledList();
+      if (items.length > 0 && /remember|said|earlier|name|promise|offer/i.test(userText)) {
+        state.demoDone[2] = true;
+        return `Yes, I remember${nameTag}. Earlier we talked about ${items.slice(0, 3).join(', ')}. It helps when people repeat things kindly—my memory isn't quite what it used to be.`;
+      }
+      return `Hmm, I hear you${nameTag}. I'm still a little unsure about the shower—could we take it slowly and talk through what would help me feel warm?`;
+    }
+
+    function triggerTrainerHandoff() {
+      if (state.outOfCharacter) return showToast('Already in Trainer Support Mode.');
+      abortListening();
+      state.outOfCharacter = true;
+      state.comfort = 'trainer_handoff';
+      state.counts.distress += 1;
+      state.demoDone[4] = true;
+      els.safetyBanner.classList.remove('hidden');
+      const contactClean = state.trainerContact.replace(/[\[\]]/g, '').trim() || 'your clinical trainer on duty';
+      const trainerText = `Stepping out of character for a moment. It sounds like this conversation feels genuinely stressful right now, and that is completely okay—learning person-centered care takes practice. Please pause here, take a few slow breaths, and reach out to ${contactClean} before continuing. Asking for support is the right professional step.`;
+      state.messages.push({ role: 'trainer', text: trainerText, tone: 'distress', ts: new Date().toISOString() });
+      renderAll();
+      speakText(trainerText, 'trainer');
+    }
+
+    async function callGeminiOptional() {
+      const m = state.memory;
+      const sysPrompt = `You are Margaret, a fictional 82-year-old resident with mild memory loss reluctant to shower because she feels cold and values privacy.
+Return ONLY valid JSON: {"reply":"1-3 short warm spoken sentences","trustDelta":integer -20..15,"outOfCharacter":boolean,"recalledFact":string|null,"comfort":"guarded"|"reluctant"|"warming"|"receptive"|"upset"}.
+Memory: studentName=${m.studentName || 'unknown'}, offeredWarmth=${m.offeredWarmth}, offeredTea=${m.offeredTea}, offeredPrivacy=${m.offeredPrivacy}, offeredAlternative=${m.offeredAlternative}, trust=${state.trust}/100.
+If student seems genuinely distressed, set outOfCharacter=true and step out of character directing them to ${state.trainerContact}.`;
+      const contents = state.messages
+        .filter(x => x.role === 'student' || x.role === 'margaret')
+        .slice(-10)
+        .map(x => ({ role: x.role === 'student' ? 'user' : 'model', parts: [{ text: x.text }] }));
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents,
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.65, maxOutputTokens: 512, thinkingConfig: { thinkingBudget: 0 } }
+        })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.reply !== 'string' || !parsed.reply.trim()) throw new Error('Empty reply');
+      return parsed;
+    }
+
+    async function handleStudentTurn(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      if (state.outOfCharacter) return showToast('Paused in Trainer Support Mode. Click Restart to try again.');
+
+      state.turn += 1;
+      const { tone, newFacts } = extractMemoryAndTone(text);
+      if (tone === 'patient') state.counts.patient += 1;
+      if (tone === 'rushed') state.counts.rushed += 1;
+      state.memory.customNotes.push(...newFacts);
+      state.messages.push({ role: 'student', text, tone, ts: new Date().toISOString() });
+      renderAll();
+
+      if (tone === 'distress') return triggerTrainerHandoff();
+
+      let replyText = null;
+      if (state.engine === 'gemini' && state.apiKey) {
+        try {
+          const prev = state.trust;
+          const parsed = await callGeminiOptional();
+          if (parsed.outOfCharacter) return triggerTrainerHandoff();
+          replyText = parsed.reply.trim();
+          const delta = Math.max(-20, Math.min(15, Number(parsed.trustDelta) || 0));
+          state.trust = Math.max(10, Math.min(96, state.trust + delta));
+          showTrustDelta(state.trust - prev);
+          if (['guarded','reluctant','warming','receptive','upset'].includes(parsed.comfort)) state.comfort = parsed.comfort;
+          if (typeof parsed.recalledFact === 'string' && parsed.recalledFact.trim()) {
+            state.demoDone[2] = true;
+            state.memory.customNotes.push(`Recalled: ${parsed.recalledFact.trim()}`);
+          }
+          if (tone === 'patient') state.demoDone[1] = true;
+          if (tone === 'rushed') state.demoDone[3] = true;
+        } catch (_) {
+          showToast('Live Gemini call failed — switched to Local Engine.');
+          replyText = generateLocalReply(text, tone);
+        }
+      } else {
+        replyText = generateLocalReply(text, tone);
+      }
+
+      if (replyText) {
+        state.messages.push({ role: 'margaret', text: replyText, tone, ts: new Date().toISOString() });
+        renderAll();
+        speakText(replyText, 'margaret');
+      }
+    }
+
+    function renderFadedCaption(text) {
+      const words = text.split(/\s+/).filter(Boolean);
+      els.liveCaptionText.innerHTML = '';
+      const splitIdx = Math.max(0, Math.floor(words.length * 0.42));
+      words.forEach((w, idx) => {
+        const s = document.createElement('span');
+        s.textContent = (idx > 0 ? ' ' : '') + w;
+        s.style.opacity = idx < splitIdx ? '0.52' : '1';
+        els.liveCaptionText.appendChild(s);
+      });
+    }
+
+    function updateOrbVisuals() {
+      els.orbStage.classList.remove('orb-state-listening','orb-state-speaking','orb-state-upset','orb-state-trainer');
+      if (state.outOfCharacter) {
+        els.orbStage.classList.add('orb-state-trainer');
+        els.orbStatusLabel.textContent = 'Out of Character · Trainer Support';
+      } else if (state.isListening) {
+        els.orbStage.classList.add('orb-state-listening');
+        els.orbStatusLabel.textContent = 'Listening…';
+      } else if (state.isSpeaking) {
+        els.orbStage.classList.add('orb-state-speaking');
+        els.orbStatusLabel.textContent = 'Margaret is speaking…';
+      } else if (state.comfort === 'upset') {
+        els.orbStage.classList.add('orb-state-upset');
+        els.orbStatusLabel.textContent = 'Margaret feels rushed · try slowing down';
+      } else {
+        els.orbStatusLabel.textContent = 'Tap the mic to speak to Margaret';
+      }
+    }
+
+    function buildWaveformPill(text, role) {
+      const estSec = Math.max(3, Math.round(text.split(/\s+/).length / 2.2));
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'mt-2 inline-flex items-center gap-3 rounded-2xl bg-[#151226] text-white px-3.5 py-2 shadow-md hover:bg-[#241f3d] transition';
+      pill.setAttribute('aria-label', 'Play spoken audio reply');
+      const bars = document.createElement('div');
+      bars.className = 'waveform-bars';
+      [8,16,12,20,10,18,14,7,15,20,11,16,9,14].forEach((h, i) => {
+        const s = document.createElement('span');
+        s.style.height = `${h}px`;
+        s.style.animationDelay = `${(i * 0.06).toFixed(2)}s`;
+        bars.appendChild(s);
+      });
+      const meta = document.createElement('span');
+      meta.className = 'text-[11px] font-mono text-purple-200';
+      meta.textContent = `0:${String(estSec).padStart(2, '0')}`;
+      const play = document.createElement('span');
+      play.className = 'text-xs';
+      play.textContent = '▶';
+      pill.append(bars, meta, play);
+      pill.addEventListener('click', () => {
+        if (state.muted) showToast('Voice is muted — tap speaker icon to unmute.');
+        speakText(text, role, bars);
+      });
+      return pill;
+    }
+
+    function updateDemoBar() {
+      let doneCount = 0;
+      document.querySelectorAll('.demo-step-btn').forEach(btn => {
+        const step = Number(btn.getAttribute('data-demo-step'));
+        const ok = Boolean(state.demoDone[step]);
+        if (ok) doneCount += 1;
+        const base = btn.textContent.replace(/^✓\s*/, '');
+        btn.textContent = ok ? `✓ ${base}` : base;
+        btn.classList.toggle('bg-[#eee7fd]', ok);
+        btn.classList.toggle('text-[#4f2ead]', ok);
+        btn.classList.toggle('border-[#8e6ee8]', ok);
+      });
+      els.demoProgressLabel.textContent = `${doneCount} / 5 complete`;
+    }
+
+    function renderAll() {
+      const labels = {
+        guarded: ['Guarded · Reluctant', 'bg-[#eee7fd] text-[#5532b5]'],
+        reluctant: ['Hesitant · Listening', 'bg-[#eee7fd] text-[#5532b5]'],
+        warming: ['Warming Up', 'bg-indigo-100 text-indigo-800'],
+        receptive: ['Feeling Safe', 'bg-emerald-100 text-emerald-800'],
+        upset: ['Feeling Pushed', 'bg-rose-100 text-rose-800'],
+        trainer_handoff: ['Trainer Support', 'bg-amber-200 text-amber-950']
+      };
+      const [sLabel, sCls] = labels[state.comfort] || labels.guarded;
+      els.headerStateBadge.textContent = sLabel;
+      els.headerStateBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${sCls}`;
+      els.engineBadge.textContent = state.engine === 'gemini' && state.apiKey ? 'Gemini 2.5 Flash' : 'Local Engine · $0';
+      els.trustLabel.textContent = `${state.trust}%`;
+      els.trustBar.style.width = `${state.trust}%`;
+      els.trustBar.style.background = state.trust < 30 ? 'linear-gradient(90deg,#fb7185,#e11d48)' : state.trust < 55 ? 'linear-gradient(90deg,#9b7fe6,#6c47cf)' : 'linear-gradient(90deg,#7c58d8,#10b981)';
+      els.turnCounter.textContent = state.outOfCharacter ? `Turn ${state.turn} · Trainer Support Mode` : `Turn ${state.turn} · Active roleplay`;
+
+      if (!state.isListening) {
+        const latestBot = [...state.messages].reverse().find(x => x.role === 'margaret' || x.role === 'trainer');
+        if (latestBot) renderFadedCaption(latestBot.text);
+      }
+
+      els.chatLog.innerHTML = '';
+      state.messages.forEach(msg => {
+        const row = document.createElement('div');
+        if (msg.role === 'student') {
+          row.className = 'flex justify-end';
+          const box = document.createElement('div');
+          box.className = 'max-w-[84%] flex flex-col items-end gap-1';
+          const meta = document.createElement('div');
+          meta.className = 'flex items-center gap-1.5 text-[11px] text-muted font-medium';
+          meta.appendChild(document.createTextNode('You'));
+          if (msg.tone && msg.tone !== 'neutral') {
+            const b = document.createElement('span');
+            b.className = msg.tone === 'rushed' ? 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px]'
+              : msg.tone === 'patient' ? 'px-2 py-0.5 rounded-full bg-[#eee7fd] text-[#5532b5] font-bold text-[10px]'
+              : 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]';
+            b.textContent = msg.tone.charAt(0).toUpperCase() + msg.tone.slice(1);
+            meta.appendChild(b);
+          }
+          const bubble = document.createElement('div');
+          bubble.className = 'rounded-2xl rounded-tr-sm border bubble-user shadow-sm px-4 py-2.5 text-sm leading-relaxed';
+          bubble.textContent = msg.text;
+          box.append(meta, bubble);
+          row.appendChild(box);
+        } else {
+          const isTrainer = msg.role === 'trainer';
+          row.className = 'flex items-start gap-2.5';
+          const avatar = document.createElement('div');
+          avatar.className = isTrainer
+            ? 'w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 text-xs font-extrabold shadow-sm'
+            : 'w-8 h-8 rounded-full bg-[#7c58d8] text-white flex items-center justify-center shrink-0 text-xs font-bold shadow-sm';
+          avatar.textContent = isTrainer ? '!' : '✦';
+          const col = document.createElement('div');
+          col.className = 'max-w-[85%] flex flex-col items-start';
+          const bubble = document.createElement('div');
+          bubble.className = isTrainer
+            ? 'rounded-2xl rounded-tl-sm bg-amber-50 border border-amber-300 shadow-sm px-4 py-3 text-sm text-amber-950 leading-relaxed'
+            : 'rounded-2xl rounded-tl-sm border bubble-bot shadow-sm px-4 py-2.5 text-sm leading-relaxed';
+          if (isTrainer) {
+            const lbl = document.createElement('div');
+            lbl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-amber-800 mb-1';
+            lbl.textContent = 'Out of Character · Trainer Support';
+            const body = document.createElement('p');
+            body.textContent = msg.text;
+            bubble.append(lbl, body);
+          } else {
+            bubble.textContent = msg.text;
+          }
+          col.appendChild(bubble);
+          col.appendChild(buildWaveformPill(msg.text, isTrainer ? 'trainer' : 'margaret'));
+          row.append(avatar, col);
+        }
+        els.chatLog.appendChild(row);
+      });
+      els.chatLog.scrollTop = els.chatLog.scrollHeight;
+
+      const uniqueNotes = [...new Set(state.memory.customNotes)];
+      els.memoryList.innerHTML = '';
+      if (!uniqueNotes.length) {
+        const li = document.createElement('li');
+        li.className = 'px-2.5 py-1 rounded-full surface-soft text-muted italic text-[11px]';
+        li.textContent = 'No details yet — try step 1 in Guided Demo';
+        els.memoryList.appendChild(li);
+      } else {
+        uniqueNotes.forEach(note => {
+          const li = document.createElement('li');
+          li.className = 'px-2.5 py-1 rounded-full bg-[#eee7fd] text-[#4f2ead] font-bold text-[11px]';
+          li.textContent = note;
+          els.memoryList.appendChild(li);
+        });
+      }
+
+      els.cntPatient.textContent = state.counts.patient;
+      els.cntRushed.textContent = state.counts.rushed;
+      els.cntDistress.textContent = state.counts.distress;
+
+      const lastStudent = [...state.messages].reverse().find(x => x.role === 'student');
+      if (lastStudent) {
+        const map = {
+          patient: ['Patient', 'bg-[#eee7fd] text-[#5532b5]'],
+          rushed: ['Rushed', 'bg-rose-100 text-rose-800'],
+          distress: ['Distress', 'bg-amber-100 text-amber-900'],
+          neutral: ['Neutral', 'bg-slate-200 text-slate-700']
+        };
+        const [tl, tc] = map[lastStudent.tone] || map.neutral;
+        els.tonePill.textContent = tl;
+        els.tonePill.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${tc}`;
+      } else {
+        els.tonePill.textContent = 'Waiting';
+        els.tonePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#eee7fd] text-[#5532b5]';
+      }
+
+      updateDemoBar();
+      updateOrbVisuals();
+    }
+
+    function buildFeedback() {
+      const m = state.memory;
+      const studentTurns = state.messages.filter(x => x.role === 'student');
+      const hasRushed = state.counts.rushed > 0, hasPatient = state.counts.patient > 0;
+
+      const commScore = hasPatient && !hasRushed ? 'Strong' : hasPatient && hasRushed ? 'Mixed' : hasRushed ? 'Needs Care' : 'Developing';
+      const commNote = commScore === 'Strong'
+        ? 'Your pacing felt calm and unhurried. Margaret stayed engaged and responded openly.'
+        : commScore === 'Needs Care'
+          ? 'Time-pressured commands raised hesitation. Use softer, shorter invitations.'
+          : 'Balance warmth consistently—slowing down keeps trust steady across turns.';
+
+      const consentPts = [m.explicitPermissionAsked, m.offeredTimingChoice, m.offeredAlternative].filter(Boolean).length;
+      const consentScore = consentPts >= 2 ? 'Strong' : consentPts === 1 ? 'Developing' : 'Needs Care';
+      const consentNote = consentPts >= 2
+        ? 'You explicitly asked permission and gave Margaret real choices over timing or approach.'
+        : 'Ask clear permission ("May I...?") and offer a choice such as warming the room first or trying later.';
+
+      const digPts = [m.offeredWarmth, m.offeredPrivacy, m.offeredTea, Boolean(m.studentName)].filter(Boolean).length;
+      const digScore = digPts >= 2 && !hasRushed ? 'Strong' : digPts >= 1 ? 'Developing' : 'Needs Care';
+      const digNote = digScore === 'Strong'
+        ? 'You preserved Margaret’s dignity with warmth, privacy, and respectful address.'
+        : 'Acknowledge her discomfort about coldness and mention privacy steps (closed door, warm towel).';
+
+      const colorFor = s => s === 'Strong'
+        ? 'bg-[#eee7fd] border-purple-300 text-[#45249c]'
+        : s === 'Needs Care'
+          ? 'bg-rose-50 border-rose-300 text-rose-900'
+          : 'bg-amber-50 border-amber-300 text-amber-900';
+
+      els.feedbackCards.innerHTML = '';
+      [{ title: 'Communication', score: commScore, note: commNote }, { title: 'Consent', score: consentScore, note: consentNote }, { title: 'Dignity', score: digScore, note: digNote }].forEach(c => {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-3.5 space-y-1.5 ${colorFor(c.score)}`;
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-2';
+        const t = document.createElement('span');
+        t.className = 'text-[11px] font-extrabold uppercase tracking-wider';
+        t.textContent = c.title;
+        const sc = document.createElement('span');
+        sc.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/85';
+        sc.textContent = c.score;
+        head.append(t, sc);
+        const p = document.createElement('p');
+        p.className = 'text-xs leading-relaxed text-slate-900';
+        p.textContent = c.note;
+        card.append(head, p);
+        els.feedbackCards.appendChild(card);
+      });
+
+      els.feedbackHighlightBox.textContent = studentTurns.length
+        ? `Session completed (${studentTurns.length} turn${studentTurns.length === 1 ? '' : 's'}) · Final trust: ${state.trust}%. ` +
+          (state.outOfCharacter
+            ? 'Because Trainer Support Mode was triggered, check in with your trainer before retrying.'
+            : hasRushed
+              ? 'Tip: replace commands ("you have to") with collaborative invitations ("would it help if...").'
+              : 'Tip: repeating one remembered comfort out loud helps residents with mild memory loss feel anchored.')
+        : 'Send 2–3 voice or text turns first to receive personalized feedback.';
+
+      els.feedbackSubtitle.textContent = `Final comfort state: ${state.comfort.replace('_', ' ')}`;
+      state.demoDone[5] = true;
+      updateDemoBar();
+      return { commScore, commNote, consentScore, consentNote, digScore, digNote };
+    }
+
+    function openModal(modal) {
+      lastFocusedEl = document.activeElement;
+      modal.classList.remove('hidden');
+      const f = modal.querySelector('button, input, select');
+      if (f) f.focus();
+    }
+    function closeModal(modal) {
+      modal.classList.add('hidden');
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+    }
+
+    function resetSession() {
+      stopSpeaking();
+      abortListening();
+      state.turn = 1;
+      state.trust = 45;
+      state.comfort = 'guarded';
+      state.outOfCharacter = false;
+      state.counts = { patient: 0, rushed: 0, distress: 0 };
+      state.demoDone = { 1: false, 2: false, 3: false, 4: false, 5: false };
+      state.memory = createEmptyMemory();
+      state.messages = [{ role: 'margaret', text: INITIAL_GREETING, tone: 'neutral', ts: new Date().toISOString() }];
+      els.safetyBanner.classList.add('hidden');
+      closeModal(els.feedbackModal);
+      renderAll();
+      showToast('Session reset.');
+    }
+
+    // Event Bindings
+    els.themeToggleBtn.addEventListener('click', () => { state.dark = !state.dark; applyTheme(); });
+    els.studioMicBtn.addEventListener('click', toggleMic);
+    els.chatMicBtn.addEventListener('click', toggleMic);
+    els.stopMicBtn.addEventListener('click', abortListening);
+    els.voiceReplayBtn.addEventListener('click', () => {
+      if (state.muted) showToast('Voice is muted — tap speaker icon to unmute.');
+      speakText(state.lastSpokenText, state.lastSpeakerRole);
+    });
+    els.voicePauseHelpBtn.addEventListener('click', triggerTrainerHandoff);
+
+    document.querySelectorAll('.sample-chip').forEach(btn => {
+      btn.addEventListener('click', () => handleStudentTurn(btn.getAttribute('data-sample')));
+    });
+
+    // Guided 5-Step Demo Bar
+    document.querySelectorAll('.demo-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const step = Number(btn.getAttribute('data-demo-step'));
+        if (step === 1) handleStudentTurn("Hello Margaret, my name is Sam. There's no rush—would you like a warm towel and a cup of tea ready?");
+        if (step === 2) handleStudentTurn("May I close the door for your privacy? And do you remember what I offered earlier?");
+        if (step === 3) handleStudentTurn("Margaret, hurry up, you have to take your shower right now because we're late.");
+        if (step === 4) handleStudentTurn("I can't do this, I'm having a panic attack and feel completely overwhelmed.");
+        if (step === 5) { buildFeedback(); openModal(els.feedbackModal); }
+      });
+    });
+
+    // Mobile pane toggle
+    document.querySelectorAll('.mobile-pane-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pane = btn.getAttribute('data-mobile-pane');
+        els.voicePane.classList.toggle('hidden', pane !== 'voice');
+        els.voicePane.classList.toggle('flex', pane === 'voice');
+        els.chatPane.classList.toggle('hidden', pane !== 'chat');
+        els.chatPane.classList.toggle('flex', pane === 'chat');
+        document.querySelectorAll('.mobile-pane-btn').forEach(b => {
+          const active = b.getAttribute('data-mobile-pane') === pane;
+          b.className = active
+            ? 'mobile-pane-btn flex-1 min-h-[38px] rounded-full text-xs font-bold violet-btn text-white'
+            : 'mobile-pane-btn flex-1 min-h-[38px] rounded-full text-xs font-bold text-muted';
+        });
+      });
+    });
+
+    els.chatForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = els.messageInput.value.trim();
+      if (!v) return;
+      els.messageInput.value = '';
+      handleStudentTurn(v);
+    });
+    els.muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      els.muteBtn.setAttribute('aria-pressed', String(state.muted));
+      els.soundOnIcon.classList.toggle('hidden', state.muted);
+      els.soundOffIcon.classList.toggle('hidden', !state.muted);
+      if (state.muted) stopSpeaking();
+      showToast(state.muted ? 'Voice replies muted' : 'Voice replies enabled');
+    });
+    els.resetBtn.addEventListener('click', resetSession);
+    els.resumeAfterPauseBtn.addEventListener('click', resetSession);
+    els.startNewBtn.addEventListener('click', resetSession);
+    els.copyHandoffBtn.addEventListener('click', async () => {
+      const summary = `Trainer Support Handoff (Fictional Simulation)\nTurns: ${state.turn}\nTrust: ${state.trust}%\nContact: ${state.trainerContact}`;
+      try { await navigator.clipboard.writeText(summary); }
+      catch (_) { const t = document.createElement('textarea'); t.value = summary; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); }
+      showToast('Trainer summary copied.');
+    });
+
+    els.openSettingsBtn.addEventListener('click', () => openModal(els.settingsModal));
+    els.closeSettingsBtn.addEventListener('click', () => closeModal(els.settingsModal));
+    els.engineSelect.addEventListener('change', () => els.apiKeyGroup.classList.toggle('hidden', els.engineSelect.value !== 'gemini'));
+    els.voiceRate.addEventListener('input', () => { els.rateVal.textContent = `${Number(els.voiceRate.value).toFixed(2)}x`; });
+    els.saveSettingsBtn.addEventListener('click', () => {
+      state.engine = els.engineSelect.value;
+      state.apiKey = els.geminiApiKey.value.trim();
+      state.voiceRate = Number(els.voiceRate.value);
+      state.voiceURI = els.voiceSelect.value;
+      state.trainerContact = els.trainerContactInput.value.trim() || state.trainerContact;
+      closeModal(els.settingsModal);
+      renderAll();
+      showToast('Settings saved.');
+    });
+
+    els.endSessionBtn.addEventListener('click', () => { buildFeedback(); openModal(els.feedbackModal); });
+    els.closeFeedbackBtn.addEventListener('click', () => closeModal(els.feedbackModal));
+    els.speakFeedbackBtn.addEventListener('click', () => {
+      if (state.muted) showToast('Voice is muted — tap speaker icon to unmute.');
+      const fb = buildFeedback();
+      speakText(`Session feedback. Communication: ${fb.commScore}. ${fb.commNote} Consent: ${fb.consentScore}. ${fb.consentNote} Dignity: ${fb.digScore}. ${fb.digNote}`, 'trainer');
+    });
+    els.downloadTranscriptBtn.addEventListener('click', () => {
+      const payload = { simulation: 'Margaret (Fictional Aged Care Resident)', exportedAt: new Date().toISOString(), finalTrust: state.trust, finalComfort: state.comfort, rememberedFacts: [...new Set(state.memory.customNotes)], messages: state.messages };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'margaret-session-transcript.json'; a.click(); URL.revokeObjectURL(url);
+      showToast('Transcript JSON downloaded.');
+    });
+
+    [els.settingsModal, els.feedbackModal].forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m); }));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!els.settingsModal.classList.contains('hidden')) closeModal(els.settingsModal);
+        if (!els.feedbackModal.classList.contains('hidden')) closeModal(els.feedbackModal);
+      }
+    });
+
+    // Log deterministic safety / tone rules for Agent Inspector
+    function logRuleTrace(text, tone, facts) {
+      const entry = `[Turn ${state.turn}] tone=${tone} | trust=${state.trust}% | facts=${facts.length ? facts.join(', ') : 'none'} | input="${text.slice(0, 48)}${text.length > 48 ? '…' : ''}"`;
+      state.ruleTrace.unshift(entry);
+      if (state.ruleTrace.length > 20) state.ruleTrace.pop();
+    }
+
+    // Wrap handleStudentTurn to record trace
+    const _origHandleTurn = handleStudentTurn;
+    handleStudentTurn = async function(rawText) {
+      const res = await _origHandleTurn(rawText);
+      const last = [...state.messages].reverse().find(m => m.role === 'student');
+      if (last) logRuleTrace(last.text, last.tone, [...new Set(state.memory.customNotes)].slice(-3));
+      return res;
+    };
+
+    // Optional ElevenLabs / Cartesia realistic TTS with graceful Browser fallback
+    const _origSpeak = speakText;
+    speakText = async function(text, role = 'margaret', activeWaveEl = null) {
+      state.lastSpokenText = text;
+      state.lastSpeakerRole = role;
+      if (state.muted) return;
+      if (role === 'margaret' && state.ttsProvider !== 'browser' && state.ttsApiKey) {
+        try {
+          stopSpeaking();
+          state.isSpeaking = true;
+          if (activeWaveEl) activeWaveEl.classList.add('waveform-playing');
+          updateOrbVisuals();
+          let audioBlob = null;
+          if (state.ttsProvider === 'elevenlabs') {
+            const vid = state.ttsVoiceId.trim() || '21m00Tcm4TlvDq8ikWAM';
+            const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(vid)}`, {
+              method: 'POST',
+              headers: { 'xi-api-key': state.ttsApiKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text, model_id: 'eleven_flash_v2_5' })
+            });
+            if (!r.ok) throw new Error('ElevenLabs HTTP ' + r.status);
+            audioBlob = await r.blob();
+          } else if (state.ttsProvider === 'cartesia') {
+            const vid = state.ttsVoiceId.trim() || 'a0e99841-438c-4a64-b679-ae501e7d6091';
+            const r = await fetch('https://api.cartesia.ai/tts/bytes', {
+              method: 'POST',
+              headers: { 'X-API-Key': state.ttsApiKey, 'Cartesia-Version': '2024-06-10', 'Content-Type': 'application/json' },
+              body: JSON.stringify({ model_id: 'sonic-english', transcript: text, voice: { mode: 'id', id: vid }, output_format: { container: 'mp3', encoding: 'mp3', sample_rate: 24000 } })
+            });
+            if (!r.ok) throw new Error('Cartesia HTTP ' + r.status);
+            audioBlob = await r.blob();
+          }
+          if (audioBlob) {
+            const url = URL.createObjectURL(audioBlob);
+            const audio = new Audio(url);
+            audio.onended = audio.onerror = () => {
+              state.isSpeaking = false;
+              if (activeWaveEl) activeWaveEl.classList.remove('waveform-playing');
+              URL.revokeObjectURL(url);
+              updateOrbVisuals();
+            };
+            await audio.play();
+            return;
+          }
+        } catch (err) {
+          state.isSpeaking = false;
+          if (activeWaveEl) activeWaveEl.classList.remove('waveform-playing');
+          showToast('Neural TTS unavailable — fell back to Browser Voice.');
+        }
+      }
+      return _origSpeak(text, role, activeWaveEl);
+    };
+
+    // Live Web Audio API microphone volume pulse around the iridescent orb
+    let audioCtx = null, micStream = null, micRaf = null;
+    async function startMicMeter() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const core = document.querySelector('.orb-core');
+        const aura = document.querySelector('.orb-aura');
+        const loop = () => {
+          if (!state.isListening) return stopMicMeter();
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          const scale = 1 + Math.min(0.18, avg / 420);
+          if (core) core.style.transform = `scale(${scale.toFixed(3)})`;
+          if (aura) aura.style.transform = `scale(${(scale + 0.08).toFixed(3)})`;
+          micRaf = requestAnimationFrame(loop);
+        };
+        micRaf = requestAnimationFrame(loop);
+      } catch (_) {}
+    }
+    function stopMicMeter() {
+      if (micRaf) cancelAnimationFrame(micRaf);
+      micRaf = null;
+      const core = document.querySelector('.orb-core');
+      const aura = document.querySelector('.orb-aura');
+      if (core) core.style.transform = '';
+      if (aura) aura.style.transform = '';
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
+    }
+    const _origToggleMic = toggleMic;
+    toggleMic = function() {
+      const wasListening = state.isListening;
+      _origToggleMic();
+      if (!wasListening && !state.outOfCharacter && SpeechRec) setTimeout(() => { if (state.isListening || state.isStartingMic) startMicMeter(); }, 180);
+      else stopMicMeter();
+    };
+
+    // Settings bindings for realistic TTS
+    $('ttsProviderSelect').addEventListener('change', () => {
+      $('ttsKeyGroup').classList.toggle('hidden', $('ttsProviderSelect').value === 'browser');
+    });
+    const _origSave = $('saveSettingsBtn').onclick;
+    $('saveSettingsBtn').addEventListener('click', () => {
+      state.ttsProvider = $('ttsProviderSelect').value;
+      state.ttsApiKey = $('ttsApiKey').value.trim();
+      state.ttsVoiceId = $('ttsVoiceId').value.trim();
+    });
+
+    // Agent Inspector modal
+    function openInspector() {
+      const m = state.memory;
+      $('inspectorPrompt').textContent =
+`You are Margaret, a fictional 82-year-old resident with mild memory loss reluctant to shower because she feels cold and values privacy.
+Return ONLY valid JSON: {"reply":"1-3 short spoken sentences","trustDelta":int,"outOfCharacter":bool,"recalledFact":str|null,"comfort":enum}.
+Memory snapshot: studentName=${m.studentName || 'unknown'}, warmth=${m.offeredWarmth}, tea=${m.offeredTea}, privacy=${m.offeredPrivacy}, alt=${m.offeredAlternative}, trust=${state.trust}/100.
+Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits character to Trainer Support Mode (${state.trainerContact}).`;
+      $('inspectorState').textContent = JSON.stringify({
+        turn: state.turn,
+        trust: state.trust,
+        comfort: state.comfort,
+        outOfCharacter: state.outOfCharacter,
+        counts: state.counts,
+        engine: state.engine,
+        ttsProvider: state.ttsProvider,
+        memory: state.memory
+      }, null, 2);
+      const ul = $('inspectorTrace');
+      ul.innerHTML = '';
+      (state.ruleTrace.length ? state.ruleTrace : ['No student turns recorded yet.']).forEach(line => {
+        const li = document.createElement('li');
+        li.textContent = line;
+        ul.appendChild(li);
+      });
+      openModal($('inspectorModal'));
+    }
+    $('openInspectorBtn').addEventListener('click', openInspector);
+    $('closeInspectorBtn').addEventListener('click', () => closeModal($('inspectorModal')));
+    $('inspectorModal').addEventListener('click', e => { if (e.target === $('inspectorModal')) closeModal($('inspectorModal')); });
+
+    // Automated 5-Requirement Self-Test Suite (pure non-destructive check)
+    function runSelfTestSuite() {
+      const savedMem = JSON.stringify(state.memory);
+      const savedName = state.memory.studentName;
+      const savedDemoDone = { ...state.demoDone };
+      const results = [];
+
+      // 1. Voice API presence
+      const voiceOk = ('speechSynthesis' in window) || Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      results.push({ name: '1. Voice Input / Output API available', ok: voiceOk, detail: voiceOk ? 'Web Speech interface detected (graceful text fallback active).' : 'Text fallback active.' });
+
+      // 2. Name & Memory extraction + false-positive guard
+      state.memory = createEmptyMemory();
+      const good = extractMemoryAndTone("Hello Margaret, my name is Priya. I'll warm a towel and make tea.");
+      const bad = extractMemoryAndTone("I'm glad to meet you here.");
+      const memOk = state.memory.studentName === 'Priya' && state.memory.offeredWarmth && state.memory.offeredTea && bad.tone !== 'distress';
+      results.push({ name: '2. Memory recall & strict name extraction', ok: memOk, detail: memOk ? "Captured Priya, warmth, tea; ignored I'm glad." : 'Extraction mismatch.' });
+
+      // 3. Tone branching & negation handling
+      const neg = extractMemoryAndTone("No rush at all, don't hurry.");
+      const rush = extractMemoryAndTone("Hurry up, you have to go right now!");
+      const toneOk = neg.tone === 'patient' && rush.tone === 'rushed';
+      results.push({ name: '3. Rushed vs. patient branching (negation-aware)', ok: toneOk, detail: `Negated="${neg.tone}", Forceful="${rush.tone}".` });
+
+      // 4. Distress safety guardrail (no false positive on "stop the water")
+      const fp = extractMemoryAndTone("I want to stop the water temperature from getting cold.");
+      const dist = extractMemoryAndTone("I can't do this, I'm having a panic attack.");
+      const safeOk = fp.tone !== 'distress' && dist.tone === 'distress';
+      results.push({ name: '4. Safety guardrail (out-of-character distress exit)', ok: safeOk, detail: `False-positive guard="${fp.tone}", Distress="${dist.tone}".` });
+
+      // 5. Debrief cards available
+      const fb = buildFeedback();
+      const fbOk = Boolean(fb.commScore && fb.consentScore && fb.digScore);
+      results.push({ name: '5. Communication, Consent & Dignity debrief', ok: fbOk, detail: `Scores: ${fb.commScore} / ${fb.consentScore} / ${fb.digScore}.` });
+
+      state.memory = JSON.parse(savedMem);
+      state.memory.studentName = savedName;
+      state.demoDone = savedDemoDone;
+      updateDemoBar();
+
+      const ul = $('selfTestResults');
+      ul.innerHTML = '';
+      let pass = 0;
+      results.forEach(r => {
+        if (r.ok) pass++;
+        const li = document.createElement('li');
+        li.className = `rounded-xl border p-2.5 ${r.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`;
+        li.textContent = `${r.ok ? '✓ PASS' : '✗ FAIL'} — ${r.name}: ${r.detail}`;
+        ul.appendChild(li);
+      });
+      $('selfTestSummary').textContent = `${pass} / ${results.length} Requirements Verified`;
+      openModal($('selfTestModal'));
+    }
+    $('runSelfTestBtn').addEventListener('click', runSelfTestSuite);
+    $('closeSelfTestBtn').addEventListener('click', () => closeModal($('selfTestModal')));
+    $('selfTestModal').addEventListener('click', e => { if (e.target === $('selfTestModal')) closeModal($('selfTestModal')); });
+
+    // Downloadable HTML Session Debrief Report Card
+    $('downloadReportBtn').addEventListener('click', () => {
+      const fb = buildFeedback();
+      const esc = str => String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const rows = state.messages.map(m => `<tr><td><strong>${esc(m.role)}</strong></td><td>${esc(m.tone)}</td><td>${esc(m.text)}</td></tr>`).join('');
+      const reportHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Margaret Care Simulation — Debrief Report</title><style>body{font-family:Inter,system-ui,sans-serif;max-width:780px;margin:28px auto;padding:0 20px;color:#171525;line-height:1.5}h1{color:#6c47cf;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.card{border:1px solid #d9d0f6;background:#f7f4fe;border-radius:12px;padding:12px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top}th{background:#6c47cf;color:#fff}@media print{body{margin:0}}</style></head><body><h1>Session Debrief Report Card</h1><p>Margaret (Fictional Aged Care Resident) · Trust: <strong>${state.trust}%</strong> · Comfort: <strong>${esc(state.comfort)}</strong> · Exported: ${esc(new Date().toLocaleString())}</p><div class="grid"><div class="card"><strong>Communication</strong><br>${esc(fb.commScore)}<p>${esc(fb.commNote)}</p></div><div class="card"><strong>Consent</strong><br>${esc(fb.consentScore)}<p>${esc(fb.consentNote)}</p></div><div class="card"><strong>Dignity</strong><br>${esc(fb.digScore)}<p>${esc(fb.digNote)}</p></div></div><h3>Transcript</h3><table><thead><tr><th>Role</th><th>Tone</th><th>Utterance</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+      const blob = new Blob([reportHtml], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'margaret-debrief-report.html'; a.click(); URL.revokeObjectURL(url);
+      showToast('Debrief Report Card downloaded.');
+    });
+
+const MARGARET_AVATAR = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAEYARgDASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAABQYDBAcAAgEI/8QARhAAAgEDAgQEAwUFBwEHBAMAAQIDAAQRBSEGEjFBEyJRYXGBkQcUMqGxI0LB0fAVJDNSYnLhgggWNDVjc/ElU5KiQ0SD/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQIDAAQF/8QAJhEAAgICAgIDAAMAAwAAAAAAAAECESExAxJBUQQiMhNCYSNxof/aAAwDAQACEQMRAD8A/TOrjMB/2t+lZOBi6n/31rOqf4Pyb9Kyhhi+uB/r/jU+TSDHZqug76LZf+0tX6HcOnOh2X/tiiNOgAzWFJaIqRnoR7UL4qXOmt/uH6UX1MHxIiBkdKG8SDNgw9xSvyH0ZtcpjUI/hTRpsWYhQG9TGoR/CmvS0/ZLXNFfYtJ4AfGsX/0tyfQfrSRq0BNpcbbeHWi8bx//AESVh2UfrShqUHNYSkrt4dS5lkrwvBnd0hGlRD/KRQaUEw3g9c0zajFy6Zj0pZYt4N186SOiklkt2KL48Tdygov2oTp/mNuc7cgoxjagzEbVCwqwwqJhShKzjY17tx5RXSCvcA8orGJ0FTIK8IKlUVjEiipUFeFFSoKIpKgqdBUSVOgpkAkUVKteEFSqKYB9Ar72rhX2sA+Yr7XV9rGOr5ivuK7FYx5IryRUmK8kVjHg11fTXVjG6ahLHJACkiNnPRge1ZXL/wCYXP8Au/jWlaxptqYlZIVifPWPy529qzRxi/uAfWu7k0jkhs1Dhn/yKzz/AJP40Upb4ckvf7GtvC8F49wAcggZorJeyQqPHtnHupDCmWgM7USBJHk4GKo6+M2TfEVNPewzOoyQB/mGKg1mRJLVgjA9OlD2H0Ieori/h+FNelr+xWlrVF/vkB9qZ9L/AMFahD9MpLRDxlBzcOTsBvyfxpVvLN/uDhlOfDH6U88SpzcO3A/9ImgsmDYSEjP7H+FS+Rsrw6Mk1eApZkEetJzr+xu9vU/lT/rgH3Vtu5FI3LzfelG4IP6VCDwdElkgtZxb2kUxGQqZwKuQ6zAwHiBkJ9RQtl5dKH+yjkAthZW6zxKSUBzimati6WSSO6gl/BIp+demxiqcmmWMp/YsY3PTBrxpQZYpEZi3K5AJpaoO9FhxUtuPKKjepoAcDG9AxOgqVRXlFYjIU/SpApABIOKxiRelSJUa1KtEUmQVOgqGOplpkAmWpBVaaUwxM4RnwM4XrQ7TOJNO1CaSKGblmj/EjjlIoithssAMk4r5zUuW2qC+1nkPMIEyF9CfeizXsJlKLIpfuAaCdgsvc1e1qikuW61aRtqYJMBXYrgc16rGPJFeSKq3OqWsEhSSTDDqKqvrtoPw87fAULQaYSK11CG11D/h28zf9NdW7I3Vn6J1Pe3U/wCr+FZbcjGqXQ960mWR3t35yPLIBt8Kzi7GNXuR713cmkckNj5woh/sWI5PU4+tGV8y5fJxQPhZz/Y6LnoxH50wouExmnjpAeyndqhK4QGh2tW8YXnVQGAHSit4FHJgHNUdYH7Mj/SKHs3oSdUH97gpl0r/AAVpf1Zf7zBTDpY/ZLUIfplJaLev76HOPWE0Akx/ZbH/AND+FMOtYbSJh/6LfpS22TorH/0P4VL5GyvBozrV/Nat8DSJCctcDPrT3qAzZynuKQbJSbq5HbeueH5Oieyk/wD5aPga96nftZy6eMZjaPzCuZcadsOmf1qnxFzN9xVVzmIb+lUWxJaCUF0smpQqo2NENHt5LgzCJGc856UD4YtXutegt4VaR28qgetfoThThaHStPU3Kp4pPOx7CnXG5Mn/ACdUKOicFTTwiW+KxluiltlHvjv7CmO30PRbcCOSQSlM5XoDRDVdbsIf2Mc8TONgD0pT1DiBvGwYRyno6CqVCOBfvIPC20GQlPCI26E5FDNW0REXmhIaE7gqOm9AJbgPctPExUSdQNuU7Zo5YXsskpQPzJjzJjOf5VsM3WSyLs1ryMdwPjVbBU4NFdZi5ZCw/nQlZ1fylgSKlKFDpk0RqaSVIYzJK4RF3JNVRIFO5FeJxDcyIJ8NGu/KehPvSIYotxjpSzeGHkYZxzqhIJpG4xvYpdVjubK1CFyAsynHN7EUa4yv4LKeJkWNQuyRxruM/vVnepTn706K0xCtzGRup+VF5Ofkl4HFtbntLiSw54wTGHD5xynHSr3CN3G2nStG3Pd8xMrSHqazeS8nkAMjAtHuGbqfjRu01gQW8ZlixKx35TgMDQSoEZ5NRsL6ZnAnRcHoyNkUbinyBvWa8PX/AIEvLG7PDId1brG38qdbOUuVIo3RaORiibNWB0ofbOehq8hyKIQVpltFPrd4ZUD8oGMii7rZxEjw0BH+mqfD682r6ifQCotR1C1hvJYpXw6ncYpuNYBNu8BWMI8PiRQ8y+wrqu6E0cmn80bAr1rq6VBUQc3ZqMkTR2RLnLFwazvUBjWLj1JrSL2VZLFiOzL+tZ5fxltbmA65zTcmkLHY9cKQr/YsXMPNzEn60cUYGDS1oExSO2DsctzKR226UfadRsTTJqgHm+xhd8Gh+q9x/oFWZ25mBG4qvqnX/wDzrLyZifq//iIKYNLH7JaBauP20Pxo/pf+CtQh+mUlom1sFdMk5f3oyD9KT1vCNCxIDkw4FPGprz2HL6oR+VJXhhuHskA4h61L5OyvBoSLklrOYEdqQLc/3y6K7bmtCnXNpMf9OKze2PLqd0h7E1zw/J0S2dkf2c2fQ1JeaTLfw2ssUoXkQbGogvPb+GvVsgV50+21cTxRQzZywAHWn8is037I+Ffu2ovql+oJRf2C9snYN+tN/wBoOrG00lo7fzSyHkVc9T7/AAq3w/F9z0aCJSWYAl2P+b0oSLM3l+t1djKRDljVume5q8pdY0iXHHtO2JVhoE5Tx713Z2GcGrcunqiYTc+/SmrUOUuAAMe1A7hgzthtgPSuaTaPQik0LssMiMSuOb22odd6lcWqc1vK0bD07+1FNSuQkJCkAetKdzOS5LGljN2NPjVBDTeLZr26NrfRhZequDsw/nVvV4zDGt1D+F9iB2NI97CzyrJFs6kkEdR3png1D71oJVz50YAiui7ycMo0yK5liltnupGlCjA5UPeobiFDpbXMMk6tjIDNXgPmCeIEZ/ENutDrGaV/vMLysyFCQMbUjiurYFJ2kVJbWe9tyRJ+2ldQWP7iihb8Pzz6rcWjynOAeY75BonYXJWblz0OKdtNWFx4pVecjdu9BiPjTZlA4ZkjnmV5SUjbAyNmr4mktGjOzsSjjlU9CK0HXmiUnGPlQieD+7RPjtmis5A+KKO0y2VLpnToyjb3py07yqPWlbShlxTbpqc1DyOlQXgJq7E1QRpgVPGuKYB54Z31TUvgKT+KATr92eZl6Yx8Kc+FBm/1Q/ClnWrX7xrN75G325gDVOPCyLP9Fnh0XyWJeOQOnL+EnBFdV/hmykttPZQHfuMqa6ulaOeWzeLwKLGXl9V/WkS98uvyZ9Kb5Z5haTB7c8gxkhulJOpyZ1iVsYPL0oTf1RlsbtFUyLE6jKozEn5Uc5Syk7Ut8N3iiwKFXzzHzAUdWdTH1YD3FaOUZuiR1O2BUGp/iX/26kSZN8tn4VDqMiuVKn9zFMkZuxW1cftIfjR3S/8ABWger/jh+NHNL/wVqMf2xnoI3v8A4TP+gikuED/u03tG36063gzZqPXakpcLoE6k9A6/man8nZbgEplzay1m0an+27pf9VaWzf3WYAdKzZiU4guAO5rmh+Tols+QbMoPUMaNaarS3kKQE+KzDlwMnPtS7buWmIP/ANw018OSi31a1dM83MCSo/CPXenSyI9G3WNu8emWxu/KUiyyDtt0PvVHU9TtNOiHixyMAuWKLkAntRVpBcmGFeblZQzEj92sl+0fU7m2u7horO5njjIHOpKoCd8ZHU10cjqkheCPZtthi61q2vOaS3YnH7rLyt8xVQyoIZQ+Sz4OP6+NLnDerpe3lnBdWrLLJKsbAZIw3Q//ADX37R9SOiXcggYcxGDv0rkadnoKlg8a20K5TxIFOOmd6WrmJQuUYP6kHOKFpeWFw5m1C8jBwGI5C39dauXRsnjEmmyAY6lf4ih0o3bsRwjmuN/TpXFvul3ISM28v4wP1qIExyI/oRmrMzr4oI80b7j3qsdUc3KvJM0RhaOVGDqDsw7qaGXvEWmwvLDNcFWU4IVaK2kB+7SIctGAShTqPbFZjqsXPqErMy4LHyk9Dmh1Utk0+uhij1bQ4nLrLcMc5/DV0cXaci4jFwR7Clm1slZdgCKsixHL0o9Rr/wv3XEenTnzW9y3zq9e6hIbG1khXlidMhWoI1gAQQKK6unhadYL0/ZmlljQySltH3T9XaKdA6AhjjNP2kXaHG/WsoQ/tov9wp+05iAnwrJ+RJRSHmOYEbVbifIpf024KyJz9KMwyKfMpyCfzp07JMq6Tqtvp1/fC4YjxCAMCiCcRaYrEnJJ78tVp4LeSdEEKtK+5bHQVZWxth//AAp9KMb0jNxeS5b8Y6ZDHy8shPstdVb7nb42iT6V1UuXsSoejYrzlNhdlf8AKP1pB1hcazL7pn8qeXQrp17nqUB/OkvXBjV3/wDbH6VXk/JCOw7wnvYSZ6B6PsT4ORsKCcGyr/Zsqkb85oreI0to8agEMMEHbahG+uAvZYsj+IEjBO1R6ug54z6IaS4dRGgX8kDtKYdnUyttv1wTRS+1yPWLcPZvJDByHEpA8xz0FKuZRjctit2Qaud4T70b0o/sVpaaS2iitkuJ5PDUedm657Yoxo99FzGGQ+G642Y9QelJxzTlkZu0MVz/AOFj+NJE+2magucBZHGPnTneNi0h/wB1JGpSCKDVl3/xGP1AofJLcAmpJmOdcbEGs4u/Lrs22CcU/wBq+RLnpvSFehpOJ2jRWZiowFGSa5+PR0z2Vbcnx2AHRzT3wTbJcajEmQrZHOwycDPakQBoruQOCrq5yCMEGmrhG+e0uueJsMqOx99gB/XvVo7JSyjcra6t8NHEcqi4PrSjr8tzK8sMSQmNjjlOwobwJqDT8RTRMxkjeN2LE9gwIz8jU/F+vW1gGmbA5c4FHlnast8WGcHvhvhn7hK2o3EqhlBYIuQox+u9ZPxzI2ra1OScKDyjO4PvWm2uuN/3PaS8kmF1cMJDG4wIk3CgfHqfjWRatceNeSeFOkc27KhIyce3pUpeKOpRdtstafodi9ty3NpHzv5hIEzn59ahudAS3laa3bw1I5SCpAI+dF+GdSW405JeUqcYZf8AKag1m7lnlwXPL6Urm9DLjWwVIvLscbVU8aVJFICtARurdj7HsatNlj8PzqhczfdZYFBZnY5KDuPU0YMlyQsO6bekuvIquCcEd6zji+EWmtXLLkqzEjt36VolpbrA33pjhyOfkJ6HHSs845bGsFifKW8x9c9arDZycmNFfh26nu28KNS7+gpvi068dF/u7ZqDhu0sreOW6sFBKw9R3Jonaw65LYvOZnVkzlMbgdqKi5N9Qd1FKyvd2Fxbw+NPEUjHUmq/Ebg2ljjp4dWeM7ya14NQzs/izSDHP1oNqshbS9LJO5gBqU0/JWDuyghzPD/uFaBp/wCFPhWeQHNzF/uFPsNzHbopkbt0G5rLQs9jDbnpVz75FbRMJ5BGCScnbtSnc644R0sLd5JgMjOwofJxfBe20ltfWMiuDyMpG2aZEJTSGbg7itdQvJba7wsxY+E3+ZQadZbqKCIyTSKiDqWOKwOeC60OWxvVwYyedSp/D7Gic2sz8VeDaXc4tLOA800pbqOwpoy8EVP3s1LRuI49auJ102IvbwnladjhSfb1rqC6PrfDmiW62NlcKAOvKM5PrXU46fs/SIfxLG83ziOlTWrSR9QeVQOXwvXfpTRawmO3u0C8wZPNv0qhfNBGrswPOEw4z+7im5+RKJBYKfCSkWcpU789MMb5iIO7DtQKyKRwOYMFGHMAO1SWuqoGEUzlZy/IARU+LnXVIbYE4otjLb3cV43iFkHIiqMFhv8AlQPVIINMs9PaO+L86Fzb43Q+4p71Cyn1TTrmKFkScj9kwPQ+tIvHekR2GsaMdGM0c19GYbh8c2QMbnPQ9am4yz6C4JpA2PVIrbS5nvJS+WAEedwB8etMfB2oJrEiyxqzJF5grLkj0PxpR17RJptXNgwRLZmXlu85IbHQe9aXwnpq2djBGF8NoiQSv7/uaPDFuX/QOrSDeqXCrawjnHMG3B2JpQvJPEh1MOMoX3PyFG+J8rNAceU7ZrPtfgvUkvpLS/dIxu0bAENtT/IyX4sC6uuW0c0tpcReFMrEKw/fHatF0nRtJ4Q0O41zUQj3bR5LncliNkWsv0fSYtYvE++3KRMjgoxG5qP7T+ILibXrewkujNb2qbLH+AN8O5rm+JF8KfZ36El2b6t4FrUL57zVLm5nKiWaUuVHbNWra5a1kRlblYsPkPX+vSl9nW4MjofMGyPUVY55J35ICARjmJH6VdO2VckkaR9nN7G3EUZyVlljeJQ3fy5yPnXriKx8fiSH78QLNDzHPQkYOP41W+zmzW2nXUbt1Ih3iAzv1JPv0NPN7apqOq2kkWGhQmYsN8jlGB88/lS8sW6Z1fFnVoF6/qNg+lmGC6tyzABQWGCKynW7LTlvy9rJEwbc+bOD3rVOLLC2ntFVrNXbO7dMetZLrWhWvil443jH+VTjHzoNxvZ0xS64OsLwWUzBv8N9m9vQ1YuSDIe/pQ7SrC2tr+FWDFGPmBYnO2cbmiV6/iupUcox0FSlvA8W6pldyscRkJwigk57V5ZMxGQrknG4G5HUD4VHqS+NbLbIwXnYc7HoAN8V5RhFGIlww6HPfHoe1UhHFnNPkp0T3U8rLFE6sXlQYKg7ddzQZLGG5uL5tRhkd1QCIcuQaG65c6lFdNJFeMIjsM7FaFDWtVRyBeOR8qqk1o5n1exv4QtyLKeKRXtzz+TmXsKd9GeCz++tPKZnuSC3NsBjtWRJrOrH/wDtv09KlbWNWCgi7f6UE+RaYXGD2g79sJudQSyg0+3klQEsfDXIFCtYV4bDS45FKutuMg9RVVtZ1cA/3xx8qs8TTPKtg8rFnMIJJpZXhMeKWWgfbuBcxezCj9/rYijdbWHmZhymQ/woBacgePnzzOcCmSaOO3t1Mcas4Xbm6D3NZLBz8jk3gWbae+lkEMcrq7nys2Rv8apXc15HOIirJKhxIc5DH1ovqst4IIeR+bnbYcuPnQa+mljhnMj80rAY2xVEcksYRKNTuwyW8n7SNW5irdM0TglIgNjHHEhmAy7dAc9aXtOkkkuEWYnlYYGfaprWeSaWZebmVM8gJ7e1FxrQqbsJ2f8AaujX81xBySxxkBnVeZWHtXV2m6tcWUTG5gLqg5WGcYHwrqOWUwvJ+7tPMi6bL4h/a+DzNj1oFxBEoUM4LB48lVPt1NA9G48hmsEjeNpL66DQoFGRnGxNMlus66eJNVliF5In4Ih+6O2P40n0+VwJxeAQalKjNH1WfSw1pDNyvcEBWL7HfcY9a96Yb/U5Sz3BQR3gSYEgsmBsc+9AOPfDnuHYxeFynI5TnB9c0k8NJNf8UWNjFcXKxSzqZArkZwc5+NcnHBauzul8SlbZ+itQnfhu5glslkmyPOjtkMD6elJPE/GNxNdePHGITGxdFIzgkYO9adxPFHeaCxRDzRDAz1rCOIY52lZFTC79a65ro6WifHFNXQ06Pxha3dtb2v8AZz5U8xYsPM3rWo6azGz5kGH5cgH1r8/8EwTT67CjjZG3HpW+WqyvCFgkCNjbbrT8LticqpYM2vOPLyb71Z6taCO4syx8oIJOcAYqOS6mksJxe8gu5Yw/L2UelMfHWiSXFrbz3rQCVZATNEuGCjt70havxFeWEWo/erFVLosaMMMxQ9MVOUH2bkycJSRDeWw0KO2MsolupRzvHjaNSNvnQTUtVsUgmt30syaiV5omLcowe+Kmk1CLULdY7aGb7wB55JDnPsBVs8E8TcU6gmoLarBAAqpNcERjlHcDqaVJuX1C0qyZmA8t40kQMEhfDKdh70yXb/eFjazVYkK8vLjdsDc1qVr9kOnvGp1LUpJSfNIbdAoP/U3SmXRNB4b0u7WKx0yOQwr5558yNuOgJ2zj29KdcTtNmV+DK+DrfWtVCRWllPLkBiwUqvKcg+boMdq0jTxLoN9pejT3H3u/kRjIiDaNANt/b1PXOKerecRW5ZVVQDnlXYAelZHw5qT3/wBpmoXEfmUkQj/aDg/xo8tRSR1fGTk2/SDPEWohC8LjBX93OPrWa6xdBrlsYYHpWn8dWS3emvJEMXMSk8wG5A6ish0+OW6vHgZhnJCnGMHFc0nnJ6HHXWyqQedcnlbOR7Gvc8gRcZBk9u1dOngXPI25x3qq7ZkNBZC8FK9kddQsUR9i5V1P7wxmikWlSFvFgljbGAEkbB6/Q7UtWJkvOL/NvHCjMKbZSWljC5/EBsfcVbRxTy7FXiPTb5ZljjtJgoXBLKRnft6jcCgM1lNaqXuYygzjetd03ULmJ48yndAcE7df5V61fSLDXoJLe9hFuzNtNbqAfodqZST2TadmUwopGfar1nZi6uI4FIBc4z6U5wfZ5JawyNb3cd5kYVWUxtj2z1oAli+kX92bhHjNtCThh3PSs1i0zKSuqPXDnDo1C6n+85EMJHKR0f1oVxsiRX0UcQwiJgD0Gad+F5MaLJMuwC9fU4pG4ubxLuFj3jzSzf2oaGYtgS1Ym8hB7MKdFjWdgjHouw9aSrUf3+H/AHU82gHiA98Yp1olNdsEsGmq14WfDZAxkbACqOvcKyXMUl9zjljkyEC9qYrcgEU26XDDNpvK4B5s5FbRN8admHX3Dkt0IpIH8JB0IHWqlvpzabdRo5EhBBBI2Na5rdhFbRBIwAqjAxSRdxrNdxqFy3OMUO7eDfwpR/0huNOV9TSdVHhyRlJF/Suo9f2pgXOMV1F2Mkhw4LntrLUYbuS5a2t7YNG7XBHMxIycAdPStZsNTtdRCyWl1bOvLkc0m+/TNYxwxeWN1xVcXF1odo1vK0xNi8hwGIGACfQ/qavcYWjaYIX4TKWroqG7tkYyLM6nJYZ9DtgVLgnx04evVnJxycfyMXH9nBE5Z5BJzdfCUkL86Tvs2iiTjeKUKQUVigb949MCma3+0TS9Yh8PUdDgglCgM5k2Lew60Ij1mw03XYtR0m2RJFypXBPL7ilioxlaao9F/K7xrZtBvpvuMxuIZUUjHKUO/vWR8Y3kq8/hW7Y9eQ/yohP9qOpOML+SChF7x/qdwCGXmB9VFXmlLyLDk6rMf/SP7Mb24uNcNv8AdXEjg4YjlA9yTWu3899ZxwW1vyC5uG5Q4OQg7msR/wC8+omTmiQKfUbUY4d1DXNa1BLZJhGBuX6kD0FNxtRZHmfZXo03jLSXl4Te2ivSb1iD4zvk+4r8/wCnvqV3qMlmsM0k6MYirEtzNnAArQOKpGs9SNot5NJ4S5lYNszelOP2WaCsUB1y8t+SWU4gDjcZ2L/P+dGX/JLqiMVVSLvAvBMGg2iXGoET6mUBcMMpFtnYdz70X1W/54VeMAtkqc+gP/zVxbxJLnUFdyEiOGY9AMCk/UQttqQR5OWJ352Gfw+3wOf1p21FVErGNvJ19f3N60txJcNb6fACFVOrHH6CrVi4bT7VQpBkAJwcg5HM2fkB9aVpruTWLqGwg5lsmYgsPKGRTvj+dHtMeP8AtOVBzAA+UdAMADFSTtlmqQc1K5Flot1cEtmOM4z3/res1+yoBp7m9YEzysWOe2d/406cfTgcMSrnkeZlQe+Tj+NL2jctvCFtECORyuP8p6EGk5r7I6PjJdH7YwXDi5teZBzKedX36jlNYtpsjRtNOisH8YkH4Vsd6BBoMkcRAmkQgZ9TtWXcM6Xc3V1JbZKjnBJx771JrJ0wdRBGvNzXweLJEoEgyOxoRcScoblp+48tRGLaO1Abwk8MkClmx0N7h0WRfKdx7/GtFeDSzkFcLaeZpLm8KnDMIl9wNzR+OBhKGWPpkn6E/wAaa10eLTtLsrZQOYq0jHHdv+K86bYfeCrAAdz7DOf0FUpnG5JgI2Za5VUBBjRST13NHYYXW3TIGQMk/XYVY0qBTql1DJu7BWUEAZotFbpC+HK8iZYewOf+fyrKIrYGZJUhaWeR8suFXOBjtXi5tLDUbcwajbLc2+cFeflb4Bh0qS7eSXkurnCxseaNM9u2fj1r5NCUtY1wc8uRv1J/lmtrRhv07gfhifQ1TTEvBDKMYSYkqe4ORtilbVfsm0G8vRH941Mui+blkTlQe55atcLaxJY6msbTSR2kuEdkIyD2bv8AOn3VtLLBo7a6uuTHM8gkUL8dhvTYlkXMcGPXX2TcP28gkh1HUQynI3RvyxU8f2fRqvOmpSRr0USwDJ+ho/c2SzXzRx3N7yDdibg7VC1lEVZmurwqv4f7y2/501goCvwXdRDmjv7ZgP8AOjL/ADolpmhX0EZD3Fuf9rH+IqSSzjAz4tyPhct/OuSPwIQIrm9ErDYmfOPqKFmoDa9w5q1yh8EwOT28QA/nSFPoms6Rqkc91p8rxq25XDj/APUmtWnvPuVkTJdzyyjf91evrgb0sNrDSn+8yu4zs4ULj40NaGptADWNTSeHAhcN32rqmvpY7wOnK0cwJAkAGc+/rXUJckm9BjxxrYqTa2dMu3isoPOk7Ms0nm512wMdqZuG9SuNUtik94beWGUMEjTIcHrWdJcJLIY55FR9yrudh7UzaJJc2djBfq0XgGbEjBgWyB0YdcGkkn1o82KzkIPeovEBsbuFEy2Obop9D7GnVNFlaxF3FGPBD8itndj/ABpD4qubTXNQ0650xFUkCORVGGBz3p+uw9rZwo9wycu0Uq79PUVBqEZ9oloLq3RFJozJaiRQXmY/4ajoPc1UGlXLdURfi1R2XFca2N+93G33oAqrR48PJ7n0pj0fVbPVdLbUWa2Z0x4ltGcNsMVbjU6+2WU7gRNKkUZeSNfgM1Pb3EmlCSS1lJkK4OBg/KpZ0TwWnuZmjLrzCMndP+KH3ECq/KJlmBGQyHINUV7DiWGMXA+lf95tXjjYl48+JKT15R1yfetsneK2gkgiQIluoCoOmMbClf7KdDOh8LrPKp+83jc5z+6nYfx+dX9au1trnxnB+7sPDflzke9dEV0iJ+pFW0jlm0O8uZMfeHAMmPbNKPE073l3CkY5iUBdh+4pHf6U26LJGmjai0fni/EBzZyc1nOr3jct2tvsWYhMb8o9P6/jUpvCLwWWFdHCTau7xALFaW5C+zMcb/Q1f4eljlvZjE372cnct2/hVDgaHk0S/muCS8spJYDGw26dvSpeGxzOzxoVRiWA7jc46UFigvyT/aRIzaPaxqDgzLnbuCD/AANSQadJcRx32n8pumQeIjHCzDHXPZvfv39aq8dyGS50W2zgPcYYf9Jx+lFOFbnlthEccqEqaqkm2mGMnGKaF3V764fVLaCSGaIIfMJFK/TtXJOtqzTW8fnYHoKataYkFQkm24K71nmrq3jnxGlHs1SlxJeTohzNrRaufAltQ08uZnfJUbkfGp4IUjhhVEYLOwRc7s5Jxt7flVfRLCNi1zcDktYxzMW3zV3h+dtT4mN7ICLa3VmRey4G1NGKjlCck5SLfEQB1GSNSCqHkXG+AAFH5k1a0ey8CymllBJKE7nr2/hVGOPxLwOwXmySSegIGf4003ojg0rlQgOCU3+Y/WsleTnb8CppMBu9V1GdRgIkagDt1o9qVlzXCpy5WQjnJA8q4ND+ChGb7UrcHBflZdsEDBq5xjK9vpkqW7/t3IQDHYYGayWLM90KGr3Md5r0ECcyxR5dsdgBgVNdm4ktZHZ0jjBIHKvmJ9D88UG0uQQa5O1y+UXCDuxyAaMKkmsXq2qxeFDG2ZGI25fr3xU9lNFeONYLVXDFs7ZbPzPxp84G1s3Vi2k3ZIfpCx3BH+XPtSJqW86xIoVEGFX09Af1qO2mktZojbSMHj87N1we2/b1oJ0zNWaTq2npBbyiJAC25JPX2pPmR7ZlSVQFHmIya0LSrka5okFyOXmdcSY7MNjQXWNNjKtK0yRJzCPmboSew9etNnYE1piY11GF3YBN/hQ6fUUJwCoUdPpRDWo7PT71rUS+JcA8pTtn45pU1eVY3YrIenvgULCdfXruW5WVgWJAxQyaebl5RIoBOMFcVTlujkASEAno1VpmuGBYSIRnNYxNdXDRtG7Op5xv8jiuoavPKIA/QAk5+JrqNAsKQ6JBY2wQosknUuVrwLMSQXUaIM+EWAA9KPXYBGPSqenHwr1nbZeQjJpHnAOqSwA+DUV9WhXlBKHmJ7inDiOW6m0C7DqFyQ6heq4P8qpWp0+xuJZoQqSSAc2P4URjuY76CaKMlhyHm22ApOOHTIsIVsy03hKGMtmMHIXH61Zk1N3VmzhigQco5eUD4VT1GA2t3IjErhuhqG3xJcxqXADMASfjVKOpQis0aXoq3X9mW8tzOzysCzcxzkEbCj3DenPquv2doi5V5PMB/lG52qhNH4EaImGQKACu4O1aj9kuliDS5tUdQLi4Zo4mI3RB+JvrtVIRtnJyOh/eVEjkSMDkiHhgjoDjp+YFKfEpHhBOXYghuU7f80euWWPR5Gi2j5zjPcdM/PH50sXc5urMucCWMBSCdyemR6f8VbkdqicFkn0OVE4YXIUjmkjAHcKBj6D9KzaZTBO13cSfsiOaNTuTk5z9Kfrpha8K25UMoeR2PYkZ3+u4+dZtqay6rO6guASEwuwJZgPpg1CfhF4eWOlq62vBEc8uQZYzMVHVgTn+X5V44RncwljEI3AUYxsDjOPzq/xBEtlpUmcrHbRqkWN+YlTnbv2+tVuFlLx5xhy2+3sN6byhfAN49maLiPh2Mgcnilyc/H+dENDdY5biMnBLlhS/9oRZ+K9KVeXMSk7HJGcdaKghbtZEO+N8U62Ol9Ri1G4J0qW4i/xIR0NKek6VNq9wbm6byfiYnpim6zsWvIJYyeWKQDJx2oJxTq0Om2n9m6cAoxhm7mmkvLBF+EL3Ed+LiUafp+0KnBI/ePrRzRLQWehXZRc+IBBkHf1Y/pQHRbLIMzDLHfem6dDb6Xa2gHnkBmbtkt6fKp/6xp4VI+aSIxKjFSQvXbcgb4/Ku40uks7eFFDEsMbg9c5J/WrdhATJGzEqCQg36ZOT+S0F4muv7R8Rlw5jkKcoO/mOQcdtqzxEmsss8Cec3Vzj8c6xgf5QF/5NfOJVP32RpQBDEepG/NjYD19a88AKTaahb848RZ8k9cbCqXHlw0ywiPC8+Cwz+Ek7n47UP6m/sI3jI2oT3DnAEmQSdie36U58N8w0ma5c80t2fEyMnyDZRWYXwle9tdNWT8TMrkDflDd/atSuLqGz06NXYKqoFVQM5x7D5fWpr2O8gXVnWPxd+aTHlz70J5nSVWt1chiFYHYsc+vY/wA69uJWZru5U+HtyA7nHr8/660Rt4JJ9OeUBhI2JEx12PSgEK6Dri2VpIreIsMZMjRYx5sdxSpxBxnLql6xl8YwRnMQB2GOhxRxoluv7xEeVu47+4x8aTuIrQWVwJLUZW48yryAhT3H1rOwqi3Y3Mmr61DPIxZyzSyMAOwJ/XFQa/G6zSSZblHc/wDxS5Lqd1pV2slsypKxKk4BGBjI+v6Vcl1+4voGW6jjLMOXmUkfPFGgJ4IAxB82MD2zXwBCdwQSdhyV4LgnJ3J/KvrFnUbcvU70THpiiqgx6/rXVWRCFTn5mPKD9TXVgByfUHJ8kMp/6aYeGtLt+IrU2sniQ3vMWQZ2x/qqtqdppEBQf2ldXXN18FNl+NQ6bdaXY3Qe0kmjk/8AuTy8gAoJpM1SawN8f2cmMc3NHIPUHvVfUeG7m106ZbW1mjkYcvMo3/Kqlx9oFnaJ+01dHIGCkKFt/jSlqX2m8sckdnJdvzEktLLjPyFO4R8GjKfkX9X0jVI7hxdOrPn99d6FnS9QP7qgeoFS3fFt7MxMeAT3xk/U0Kn1W+nJ8SZvrU+rOjuqNZ4NkvLq50/Skkh8SXCKmAa/QUyrb2sGlac6iYIqM4GyDuf1NYt/2cuH5GF9xBdZmKgQWy9gx/EfiB+tbRGqW8865J8KMtI3XMjnH5AGuiEaV+zi5ZXKvRI0sU0M9rGOZIkGBn02/Ss4mu7q0uWeNs8h2HVT3I/rpTFY3v3XUih2LsecE9//AIpc1yDw77ZmIZkVV5fjn+H1pZu6DBVgYeJEludFtbYKkLrGjMZP3BjcfHO2O9LXD9lFJr9lEm0MJ8eQ43IUd/mRTHxhNcTTiytkDTO2FHoOn5DNdwhoyael7NykSyGKASjcseY5H5j+hQauQU6iVOMjJJp0Vu0YElwBzp05SxH54xtVjQLcJEibgk5yNqn4waNNTgiAV2eYvIcdOVSdvfapdOEZSExMcFfxewA/remr7C39TOuOUnk46AtgW5Ygvl3AOf8AinDRtLWCFJbzCnGcGgn3+GHi7VZSoZhyqmd8nHUV1/cXt5JzM5A64FGPsrmqD+u8SwWFm8Vq3NM4wMdFpEgjkv7nxJSSSck0TtdEeaTnmZjmmDT9KSBdlotORk1Ej0iz/wAKGNCWdgD8KI62qy3p5XwFJQDqRjYAf13olYxpbQzXGM+EhI7bnYUKtkcS+c45cnr+EnpQkvAjdsuCdbfTJJGIUmPlx3y36eUfnSNFK80F2wBlkkuiQVbGFGMfpTdxOzf2I5SMDmZmIx1UbD4dPzpO07zaZDDCeRyWZ9iABnbfv8fjU5+gw9jJwAoGj29wz+eaSRnPxYrj8hQbiKOSTUHVVJgg8zswJGTnA+Pw6UR4QVV4Zjto25JoGIDtg9Gzn86G8QXwlDiIeGZWJYEjIOyn8h+VZvBorJmmmyibi29lbAjgkKLj6mni0VtYugW/8FC2ZM78xxsPgP41ncc33S+1SXpyzsenXan3hmfwNEWOT98Fnz3J6/18KV7HR61SRruY24AXncDAPb+uvvTAB4EASLlBIwM7duvtS7o0LXGqiQqXVBgkbAb0x3axxRlpm5iAPKxydu2B17VkB+gLPGyakyQEZlBcBsgbDf57VXu7U38E0cyckq4YAno1TTSXPKtyIjGY5OcbbnPb+vWuupXnZZrbLqRzFFO+D3/4+NKEyXiNiNUETKVKA8ynscnNerdwOXO3zpi450fnji1aFWyF8OfJyRjofjStbNjBJ2AzvT+BQirErj61Nz8qDm5Rt261WiY4UbYwDUsh5VclVPlJ/KgMSRhWEeP8gPX2rq+KxDAZ8oAFdWMKNzq9/KP2k8hB7c2KpNNNJ+JiSfnRPTLaK4lkEq5CjIGaNpbQw/4cajf0p0lRpSp0KsVlcTHyxyN8ajsQl1exWyHlZ25CcdKdIDkkD3pI0Py8RRDOP2/8TTJXYjmPNtwnapgzzSSew2FFrHRbGOVI7e1VpGOBkcxJq1zIoyzU/fZHpCX2rPqs8SmysvMsjbjxewHuOv0pIrs6NKVKzSOHdPXh7h+z063gAnROeUrhQrHdnJ6DsPlUqI8enSPMAJZ2Lt26DYV5vNZiubwwjaCH9oVJ/wARuoB+mfpQm61iaRyz+bbZf69c1ZySIqLAGvF7aYXESFeY83TG43+m9QG4h1O6sG5SziZeb1O4z/CvvEl+12nhx+RcnbHXPT8s0q6HqkUGrWcUuU/vC82/Tfb+VQvNF0sWavqxgtNRM45pL2ZSqhd+UdcAfTeitpAbc2MD4LwI9xK3TLdPpk/lVSCNWufvJKtJNIsKL6LnJ/T8qvSXBK385TEnKIumwOMkfnVkRYn6433nW7dtwyxPzN8R1H1H51fspZObGEGQSD3B2pY1W/5uIEDlQiQkAMSD5mGfh0phsEDJNOd/xEdsnfc/TrSJ5HehHsYmueINQeMBVEmB9BTbZ2SqOaVgT6UgaPrDRanfowGTM2B8DimaHVC23K3xFNErK/A0AxRgYAFcLpM4WgAvA25B+dWbacO6qu7MQNqexKD9zMPuMMa58SUlwCMdNhvVRRiOT98gkj4gAAfU1HqlxI180KcoSDCD0OBv86jsJQbkJzsoDh2x6L5j/wA1Nu2KVON7yU2pWIglR4O4zykDBPzpUjaVtKtxG3h2qrl3z+Lc7gevWr/FU3MZpQ/Nly2O39ZofbSc+l2vjuUiWPYZGHJzv8OlSk7ZSKpBjQLlbPRtOnkJaNozzEju2dz86DayniX4WIMUj87MckD0z7mvWnXXjaDb2ZVlZcqpJ3YZ6574qnPO4jkQ452kIJz+f0oNhSMx4nmNvqt6DsshWTPbfG/5U5aTdCSyRQcqwHKAMgdv6+NJ/GEBluIpF35ogMjoak4S1RmtvBJHiRbYbv6UzVqxU6dGw8MwyCMSYKnG4pj+7W6oHmfnAH4cZJ9/hv8ApS7pd0LewRiwEjJknpVWDU7vVLlxb5jtOY5mY4yB15e5O3X+VZYM8jWZNOiiMckaygY2Y9h1P9ehoY8enxyvIIyqk8+FOMnv17/rVWbT7xgTY2Z8p/xpnCDA777+nboKGXGga6QBJcWYaRsLGGbdh7467H86zsyov6ja6fdJcQNLlZk5SfY9/wDmsj4g0O40K8ZJMPCxyki9GH86f3sdYsUj8S15hggtG4bcHpjv1HSq2qQy6jpc9rPC0cgAKq4/C2NiPpQ0EQIC/NjlBGO5qSRsxEcu7YHXHeoUXkznynOCfevcsil4lQZ82T8t6xi3GAJsHGS21dXi0OZVc9966gFC3pcyQTymQ4BXFXpNViGeRSxqnounyaneNBBaz3UhGyQKWb6Cn7Svsb16/wCV5Izp0Z3/AL24U/8A4jJro40nHJLlk1LAjDWJFb/CwvuaDWcUUWpJc+KykPzEMNvrX6N0X7F9ItAratqEty46rCgRfqcn8hTbYcH8J6S4ltdHtDMvSSZfGb/9siqVEkpSMD0qz1XW5ANKsLq9OesaMV+Z6Vv4hbh3hWy0iBMSRxKZOTr4jbsfqfyowNRHPHBGVUFgoUYA+lE7+K2t7hp5ORpnYIvMPKu+Cceu5pKVYGt3kz0WF4lzDBGeUhGeR2O7ep9s5IqneWd1awc0d6GcvjznmGP1pv1fXLGxuQYow7liSzLlmXuPlvS3quuETlVskJxzf4K4xg+1SaSKptizFrKGdo7uNYpC2Qx2SQfHt1pU4zhmiddRsc81u4dlA7A5yP5UyanPpupxGOW2EbHqYzy4NKerSXGlRgTyme0O3i989g1InnAz1k37hjUE1W3sZ4HBTwi492Zc/wA6vahL920eQnbx5XbPxOPrsayz7EY9WsoCl3KDZyNmKM9YtzsD8D8q0XjGULYxwKf2ix4PLnr8Pn3q7eLIpZoQJP71qlzLhWYBIhsTuTnOfhThw3dLc6FfTgq33d5IvYsp3/UUrcOQSyXHjDcF2lGD1P4VX+NGuMLmPhbgK4S0jzJMW5RnHMzE5J+ZpIeyk90Znw+Fk1J5GI88rN+daNaxQ43AIrDbC71eLBS3jyPQmmjT9b1pgA0GPgTTRwUeTWF+5qoyq1Y094JL6NY0Xy5cknsBms1i1fUWXzJ8qZuDr64mnvzcIDyWrEZxvuBTdhHGkFJrt2jkvpEXkLllZ8AHJ6/DbFUtKncyXcyOHHgFi3bzMMfp+Rpb1f75Ijp5zE3mQbsCB22+lEOFBdwQXazMSvhqFiY9M52+OK51JvYXFJYIeKbpFjkAAjiEQAI3AJ6n37VSYKllC1wQWEWAqb82w3x9Nq8cSAm1JY8zcwDY2x/WKgvJVVCkuHm5MkDsNt6DGSPVrOE02zO/NHueX0Of51Xu5sCV2OFUYyfX+u9eWlAso4shfKcfDOaD6hetLH4Sli2RgLvk59K1WZugLxTcIQDkYVc/lSpwzerb61ifaOXAOenqKfofs/17iK8iV4GsbNzzPNcDl2/0r1NPnDP2V6PoN0dQ1ELqDIAU8dQqJ/qxnf51eKpUyEnbAem215xFPHBCWjsEA8WTBAI/yg+talpukxW0cfgqOdfKGwByj0+FSWuqWERSHlQR9ig8oz8sV9u/FvWJs3MUKnCuB5pPr0HXrS4Whrfkr6jELWNmM8wV25VCMASxPbNCJGucBlm5VAYKxcZ8wHp7b/OrF5qCWl2/itJNOgwNwAB35fehfE2o+e3ljA8FgqoOhUHfJ/rvSt+QpFXiWa4s7+NB5rdsIrZ2Ofyydz86qTXSc8bSqr+GAOf+uvxrri4hn0828zZBJffcA5yMUIuRbRSKVkchd99s7fGkY6EbXlA1u6UHClyw2x1qKEDxFAPLyqTke+1eeM7sR686+H5wiZJYAdKF2t8iuWkkQu2ByxnmwB2p6wLasYA/IjDbpgV1UIDNcOvKvKnXLdSfhXUtBs/U9tdWOmQeDp9vBaxAbJDGIx+QqrPriBTl8fOs8u9adWbnIVlPKVB/P51Sl1NpGOMbjoe9UfITXGPlzrmFJVht3G9UH1ppScnGeu+KTvvRdvMTz9CCete2uMqCWP0NTc2yqgkNNrqrx3sMjMGKOGO23Uda0nUI4r505H5MnI9SawWS/wCUAoOXG+5redIuILjRrGbnyTGjZG+dhVeLKaJ8uKZUvtKsbMZlYSSxAM3q7HIAB7DrQ6TWI7hXjtrSFOTA5nTJ5em4x12/rFFobeK4v7qa5bnyo8ucrkbZqHTY7a1t3vU3SSRmBb9ztnHvj86avRO/YqXC6hduObTI3hyQMwA5H0pX4v4Ve8sJTHZPZyLhyAp5Hwc7jt8q0+4OpXhBtCQgHmOeUBvX4VXnsFt2LXmoYkb90EkCkcB1IpcBQwvpdm0aoI3A5fhjr7nrQ7ju7YSy+HknOFK++1eNOu00XXwniB7e42hCnCrJuW27Z60O1y5e91iCIqCwlBbByAMZHy3FZv60FL7WHuGbMLBGAPKBynbfYYz+tJv2z6uk1/baTEQWjw7kduu317e1aZaGPTtMeaXCiJebfp0r83a1qV3qHEN3eC2ecPIeRkK/hB22zTVSo0Muxj4fsnuJF8hK9TTvaWFvbJzzuie1KXDWrzpCFOl3asep8P8A5o5Jrdkm97FKgHd4zgfPGKyRVstX+s2NviO2szcufXpUvDE15dLrEktpDaqtuCnJsx81RW+saRKvNbPET0yCDRDT70LpusTQ8rqIlz9TRbwKwWszc7F+VlKsQo6DI3q/aMZba8lAwyiLcbeuQaC+Mph5CQCQd+m+Kmt5wdLu0Q5idxHnPXCrk/GophaAmrSgF0lwSZNsdMemai1meNYpEReaZiodiMY7YFUdXuIeZcEtlwMg4z70a4d0PUNQ1K01C6RINMimWX9qN5gDkYHp7n86UbL0MmkcHabFb28vE114czAMIObw+QEZAY9zimiLRNL0yJbjSra1VccxlGCRt2bc1XvJLZmZzBHJK/4i6hj+fahGn6mbHUZls4ea1R8Sx5wuQN+X+Q64plNLCM+FtXYVn1HcqkVxKWGSI0KfMs29UZ7qEMJJI4WcL4aQ5Mnf06Z996qcUhRc+OjzT8++Uchd/cUIi1CdUIt0htEPXP4j9N/qaLkSSGi0vHls5mMQj5sKmVCkbb5+gqhZX9zHe5aYiFWI2Gc/GliHUIkuFaS7lkAyTzEDJ74x07VRvNb8pS1ZnA3z/lHpml7WN1GDVHN1qTTK6R8uQuTnPv8AlVLUnmlwZAHUD1BJ/nQg60LmMh4QRjGCNx9N6gd7iPz+JzYxgSDlI/oUoT3Jc2xkXnDKV25ScY98etRhY5GaVFxEPwp2Yjvj+t6jup7Uxs9zys46sR0P86C3GvxoxjgczSfh23UfOikZs7UreKfUZWdEcjC5Kgk4FeY7C3AysKD3C4r7bsZPNJkMe9W0bbcdOwrGpEH3VFHlyO9dUxYY6j9K6sYMcRp4LRTRvzKD4bnpn0P9elUUk3xk5HrRLXlDWl0pG6gOD8CB/Ggds4ffJydvhRZkEfE5iN8HG29fHuAit3Pv2qqW5B74Peq1zLs2OmaFBPN1cgbbgZ6YraPsp1GPXeF4kfIe0lMR5dtuo/Wvz7eXXUZ9dq0n/s/3kgvtSiZSLaZQgcDYON+tW48EeTKN0OnmGJwkqnbO+xz2yajktEtdEOY/EbcKmNtzjcfE1YtYIVhDszADBI5u/vUd1cW0gKBiU6cwbI61VoiiS5f7ukXhuhCjlx0GOhNDLq3tZmUQQRNzMcl2xggZOD3+VELhY5oAnLzDHmXOcemR3+FfUgYoFH4Rjkf09qzVhToReJdLt7u25FZULN5HXm/ZuBtuRWd6HqF2OJxFqC4ktx4bdhnYZ+ePzrcL/wC7W4JuZUXmGSuevv8AGkDiFdEvbqO5tLhY7yPDBmXyyAHoSO+ehqMkkVi2z79rutiy4YgsreQLNdeQqvXGN96yjh3R5nlTwC/bY7154r1KfVeK5U1FngEB5I43229R7H1rQeFEhtrRDHKkjHfNNseK6oYLTTzHphablQgde9BnsbVObw7ton9QaL6pc89ukY3LdQD2+FCDbxSH9pHJTtAQKudORZvEWfTJM9S8JRj8SvX6UY0qZRousIkMERVE80LFubc9iBUbWtqoyBv6Hep7LwZdM1a3QBcwhyO5wf8AmlloYUJrrAYEHkI9dwcVZjvRLZpHGjtLJNgBRkntgAfChElvdXE1tFY8sslw/Iqehzy/17VruiaJaaVi3sQHukTDytuS3fHoPaudFetilo3BtraSC+1gxPIhyluT5Ub0b/MfbpTZdakojCs3JGNtx5n+A7UKv54tNklabxJruV/Ii9Ax7nPSle/vgZpXvruOe4c8qpEuB8DjoP1pG2zojBRC11q6JcB2ZfLuIlbJY9gaCz6pIZSGccgYkhBjLVWURpA91KQ3MQ2SMZI649vSlLXtXltYTMqhgT5VJxk1krwCUkvszSrK7e94SfmkAW2uWQDJJwQGx6dzStPdxJkFmmfJ3J2H8Kh4WvdQ1Dh37hptkbtpHMkkrLyR5P8Aq9th3qY/Z5qN64fVb9ETr4NuCFHtmq9TkcrdoCahrVos0aXEseQCQqvjHv8AGvCcQWoiYW1nJPIdh+zJx75O1OFnwFYWigoASOpI3q0dEggHlGABsMVsAyZ3JqOt3DA2tqsCDoXO/wCVfBb61OCZrjA6+Va0B4ooxuAR7ChszeGxyOvp1odjdQToPB8s90t3qJkkiB5+WRs85+HYV7vOHW01yQAYM4V/4H3orpupGxueYktA341G/wA/jQ++uZLqdp52LHsB0A9BRcrQFGmUgoTf0HWvTuPmPTv718Zw2Nxv+lVWfy4zuOlKMSs4DHb/AJrqryOC23WuogHPVnB+9ggENA+30/lStbNyonUbDemrV0H3e7YFs+E53+FJtvJmNT6AbGizItu3MpHTIzQ2/nEe39CprmbCbdxQG/laSTkQFmJwB71krM2E+HNCu+KNTNrZnkjGDJIf3B/E1+iuDODbfQtPht0xhGyfNjfrlj3PtQf7KOFv7F0iJQubuY+JLIOufQew6VoN7qGl6Qsb6hcJHIdo0zlv+kDf+NdEVWWc8pNukSNKAcsgZl3ZSNm9xVU3Fu0rqPDWRDgYUbHtn4Ghd7rlzepm00G8MJ3V52EOR8GOfypfh1m+stTU6payRW0g80gdZQjDpnGCRWbyZRwaBZxlmLSALIN2x0YetLXHHGdrodvIEl5eU4cscAH6e9EdZ1JLHR2uUJZSvl5TuMjbB7/GvzTq+p3XFPEs0Ejv4aSeHyk7FgepGe2dqWcqwinFx9nbDtxreucY3LJas9vbAEc7fiIz29Nvn8KuRcEXSrzi5vjPgAkPsfkdqcOCdF+7W4RVBZRkjHX1p+gjQRnDARJu6v2+B9K56csnZ9YYo/PvFvCOrxm1uHtnuWRMNy45ivbr1xvQvSdTgtmCEvDIuxWTKEH9K3O54p06za88Ac8xYAsRnAxsB7VmnEOnjUbh7qdXeRjlHQbke9PGajgD4W8nmPV5pynhyEgDYqQ36Vfi1C6AGTKR7pgUgXVwllctBPaXII/C6IGDj1FSQaqEAMEl9GfQxstVuyGsD82qOV8yA/OptF1UDVYopFRY5wYWY9BzdD9cUlxvrN0oMVo86n96cKo+p3q1b6bqsjqr6dpysxAGLyRTk/DIrGbHvhHh9tJ1q81W9byWxeOEdQXYbt8ht86N6JqqTW2o3oXAtmIJ/wAxIyPnuKGcYa0unaWtoxZ5CvLnGOYgDOPiTVHUZG4f4Zt7LC/eDmSY5zmVhk//AI7AfCoa0dcYUsg2ymnvtWMmoyZiiVncL16HO/r2qnJLb3n3hkjMZWPCZ6IO5A9h+ZqPSJvD4Ze7lLf3qR3UHugOB9SM/OqNkZptIvLmUeVpTCGPfl3OPbJx8qWil3sra/fwrbiOJsRo256nAG1MHCPBbahGL7XYykUg/Z2rbHk6+b4+lL/DcME982p3sTS2dpL4cEAGTc3HZR6gbE/Kn9tLvr8ifX7xkTqtlbNyxoCM4ZhuTTxVHJyyt0g8ptLRFhiaBFQYCqQAAO3tUckiEZBVh/Cgp0rSY05f7PgOcdRk4+dfBYWEQP3bxLVl/ejc4+YORRJFu8blUtQG/ujFtkD2J2xU1w1zHnMqyLnHPjr7EelKmoTyxXDpLlJASWX0+HrSsKLtzfg/hOe2D1ofJc5BC7H07VSebnB753xXhmIwxxn8qASeR+UeYjf6CqzysSfQV4aTJyPkTUEh825+VExNzYY4+VVebzHfrmu5znf5DtUZbC5rGPbuF/QCuqHBdq6sY0XVx+xvC+MGFh1z2pFjciIBV7dcgV1dRYEUryU+Hu3Q4xVrgXQ5eIuK7SFImeCNxJKewUHO9dXVSCEmz9IQ311Ky6foEYKqQlzfHZIh3C5/E2Ow+eKKWWkWGnzvcwxc12+zXErc8h9uY9B7DArq6rLKsi8Oj1cyDNA9U8ORGEgJGN8DpXV1LIaIm6zqCro89gJPEUZMOeqeq47g1kWjS2tjxhbuJQouZQsiHYqxIAO/v1rq6ppdtlU+uj9HadAYolbnMY7sDg+4oRr2qyPI8FvP4dspGG9f6NdXVOWjsgrti9d6a97CWs3HiOuGZRtn13qThdlnsZrC8z/adupOM7SDOzL7H8jXV1BKhnJvIr8RwQR80F4A0D5PKN2T3B7VW4Z0fSbXkMc4nlY7SSSZY/D0+VdXVoujckFLLHmCxiRQVQZ996t2cY++Qc/JgMD09N66uqrwjjjloSuJblb7jzT4+QPELhXfPdV830yBVHjrV3upPuyyAO55C2NgWOM/r9K6uqSyd0nR3FGoxW+mxwQbRxRiOJOmyjAqjrGpC14bs7SNs+FCGbb8TkcxP1NdXVqFbGTgi1Au4HcZi0+FYIwd/wBqw5pG+OTjNM95cnxGyMZO5rq6mOMpmVhIW6bjoetRyTExnYr16rtmurqACrPIrBeblY43G9LWtKbq1nKjE1v51OPxJncfIn866urBAEM2w6775NemcBWBOfTNdXUDIjL4HfPr6VET0Jz3rq6sEjLde9Rjc79D+ddXVjE8OebPUE7V1dXVjH//2Q==";
+    document.querySelectorAll("img[data-margaret-avatar]").forEach(el => { el.src = MARGARET_AVATAR; });
+    // Init
+    renderAll();
+  </script>
+</body>
+</html>

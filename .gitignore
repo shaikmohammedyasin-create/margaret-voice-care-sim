@@ -1,0 +1,14 @@
+# Environment & secrets
+.env
+.env.*
+
+# Dependencies
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Exported session artifacts
+margaret-session-transcript.json
+margaret-debrief-report.html
