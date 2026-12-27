@@ -718,7 +718,7 @@ test(C3, '2.5 TTS decodes raw PCM L16 to audio/wav Blob', 'audio/wav', async () 
 for (const status of [400, 429, 500, 503]) {
   test(C3, `Fallback chain: 3.8 HTTP ${status} retries 2.5`, '2.5 succeeds', async () => {
     env.fetched.length = 0;
-    env.eval('state.ttsProvider="gemini-tts"; state.geminiTtsModel="gemini-3.8-flash-tts"; state.apiKey="TEST_KEY"; state.muted=false;');
+    env.eval('state.ttsProvider="gemini-tts"; state.geminiTtsModel="gemini-3.8-flash-tts"; state.apiKey="TEST_KEY"; state.muted=false; if (speakText._cache) speakText._cache.clear(); speakText._skip38 = false;');
     env.setFetch(async url => {
       if (url.includes('3.8')) return { ok: false, status, json: async () => ({}) };
       return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: fakeWavB64 } }] } }] }) };

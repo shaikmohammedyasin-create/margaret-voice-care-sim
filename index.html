@@ -26,18 +26,19 @@
     }
 
     html.dark {
-      --violet: #a98df5;
-      --violet-dark: #9170ee;
-      --violet-soft: rgba(169, 141, 245, 0.18);
+      --violet: #b69ef8;
+      --violet-dark: #9c7ef5;
+      --violet-soft: rgba(169, 141, 245, 0.20);
       --obsidian: #0d0b17;
-      --ink: #f4f2fa;
-      --muted: #bab5d0;
-      --glass: rgba(26, 22, 42, 0.84);
-      --glass-strong: rgba(31, 27, 49, 0.94);
-      --surface-soft: rgba(255, 255, 255, 0.06);
-      --border-soft: rgba(196, 181, 253, 0.18);
+      --ink: #f6f4fc;
+      --muted: #cfc9e3;
+      --glass: rgba(26, 22, 42, 0.88);
+      --glass-strong: rgba(31, 27, 49, 0.96);
+      --surface-soft: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(196, 181, 253, 0.22);
       --bubble-user: #2d2647;
       --bubble-bot: #211c36;
+      color: var(--ink);
     }
 
     * { box-sizing: border-box; }
@@ -78,7 +79,20 @@
       border: 1px solid var(--border-soft);
       box-shadow: 0 10px 28px rgba(84, 62, 148, 0.08);
     }
-    .surface-soft { background: var(--surface-soft); }
+    .surface-soft { background: var(--surface-soft); color: var(--ink); }
+    html.dark .glass-card, html.dark .glass-solid { color: var(--ink); }
+    html.dark select[disabled] { background-color: rgba(255, 255, 255, 0.04); color: #b9b2d3; }
+    select[disabled] { background-color: #f1eef8; color: #5b5573; }
+    .live-pill-warn {
+      background: #fef3c7 !important;
+      color: #78350f !important;
+      border-color: #d97706 !important;
+    }
+    html.dark .live-pill-warn {
+      background: rgba(245, 158, 11, 0.22) !important;
+      color: #fde68a !important;
+      border-color: #f59e0b !important;
+    }
     .text-muted { color: var(--muted); }
     .border-soft { border-color: var(--border-soft); }
     .bubble-user { background: var(--bubble-user); border-color: var(--border-soft); color: var(--ink); }
@@ -87,15 +101,15 @@
     /* Pure Iridescent Pearl-Violet Glass Orb */
     .orb-stage {
       position: relative;
-      width: 216px;
-      height: 216px;
+      width: 176px;
+      height: 176px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .orb-aura {
       position: absolute;
-      inset: -14px;
+      inset: -12px;
       border-radius: 9999px;
       background: radial-gradient(circle, rgba(167, 139, 250, 0.36), rgba(196, 181, 253, 0.08) 60%, transparent 72%);
       filter: blur(14px);
@@ -103,8 +117,8 @@
     }
     .orb-core {
       position: relative;
-      width: 192px;
-      height: 192px;
+      width: 156px;
+      height: 156px;
       border-radius: 9999px;
       background:
         radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(233, 223, 255, 0.72) 22%, transparent 48%),
@@ -345,12 +359,12 @@
     <!-- SPLIT DESKTOP WORKSPACE: Left = Pure Voice Studio Orb | Right = Live Smart Chat & Memory -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
       <!-- LEFT PANE: Pure Iridescent Voice Studio -->
-      <section id="voicePane" class="lg:col-span-5 glass-card rounded-[32px] p-5 sm:p-6 flex flex-col items-center justify-between gap-4 min-h-[540px]">
+      <section id="voicePane" class="lg:col-span-5 glass-card rounded-[28px] p-4 sm:p-5 flex flex-col items-center justify-between gap-3">
         <!-- Top row: Status + Trust meter + floating delta badge -->
-        <div class="w-full space-y-2.5">
+        <div class="w-full space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-muted">Voice Studio</span>
-            <span id="engineBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold surface-soft text-[#6c47cf]">Local Engine · $0</span>
+            <span id="engineBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold surface-soft border border-soft text-[#5532b5] dark:text-purple-200">Local Engine · $0</span>
           </div>
 
           <div class="relative rounded-2xl surface-soft p-3.5 border border-soft">
@@ -378,20 +392,20 @@
         </div>
 
         <!-- Minimal Live Native Audio Status Pill -->
-        <div id="liveStatusPill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full surface-soft border border-soft text-[11px] font-bold text-[#45249c] dark:text-purple-100">
-          <span id="liveStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <div id="liveStatusPill" class="max-w-full inline-flex items-center justify-center gap-2 px-3 py-1 rounded-2xl surface-soft border border-soft text-[11px] font-bold text-[#45249c] dark:text-purple-100 text-center leading-tight">
+          <span id="liveStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <span id="liveStatusText">Live Native Audio · gemini-live-1 (Vindemiatrix)</span>
         </div>
 
         <!-- Primary Real-Time Live Voice Call Button -->
-        <button id="liveCallBtn" type="button" class="min-h-[44px] px-5 rounded-full violet-btn text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg hover:opacity-95 transition">
-          <span id="liveCallDot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+        <button id="liveCallBtn" type="button" class="min-h-[42px] px-5 rounded-full violet-btn text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg hover:opacity-95 transition">
+          <span id="liveCallDot" class="w-2 h-2 rounded-full bg-emerald-300 shrink-0"></span>
           <span id="liveCallLabel">Start Live Voice (Margaret)</span>
         </button>
 
         <!-- Live Fading-to-Bold Caption -->
-        <div aria-live="polite" class="w-full text-center min-h-[78px] flex items-center justify-center px-2">
-          <p id="liveCaptionText" class="text-base sm:text-lg font-bold leading-snug tracking-tight"></p>
+        <div aria-live="polite" class="w-full text-center min-h-[52px] flex items-center justify-center px-2">
+          <p id="liveCaptionText" class="text-sm sm:text-[15px] font-bold leading-snug tracking-tight" style="color: var(--ink);"></p>
         </div>
 
         <!-- Larger Accessible Controls -->
@@ -418,21 +432,21 @@
       </section>
 
       <!-- RIGHT PANE: Smart Chat Transcript + Live Memory Inspector -->
-      <section id="chatPane" class="hidden lg:flex lg:col-span-7 flex-col gap-3.5 min-h-[540px]">
+      <section id="chatPane" class="hidden lg:flex lg:col-span-7 flex-col gap-3">
         <!-- Smart Chat Card -->
-        <div class="glass-card rounded-[32px] overflow-hidden flex flex-col flex-1">
-          <div class="px-4 sm:px-5 py-3 border-b border-soft flex items-center justify-between gap-2 surface-soft">
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold">Smart Chat &amp; Live Transcript</h2>
+        <div class="glass-card rounded-[28px] overflow-hidden flex flex-col flex-1">
+          <div class="px-4 sm:px-5 py-2.5 border-b border-soft flex items-center justify-between gap-2 surface-soft">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-extrabold truncate" style="color: var(--ink);">Smart Chat &amp; Transcript</h2>
               <p id="turnCounter" class="text-[11px] text-muted font-medium">Turn 1 · Active roleplay</p>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="tonePill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#eee7fd] text-[#5532b5]">Waiting</span>
-              <button id="resetBtn" type="button" class="min-h-[36px] px-3 rounded-full bg-white/80 dark:bg-white/10 border border-soft text-xs font-bold hover:opacity-85">Reset</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="tonePill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#eee7fd] text-[#45249c] dark:bg-purple-500/25 dark:text-purple-100">Waiting</span>
+              <button id="resetBtn" type="button" class="min-h-[36px] px-3 rounded-full bg-white/85 dark:bg-white/10 border border-soft text-xs font-bold hover:opacity-85" style="color: var(--ink);">Reset</button>
             </div>
           </div>
 
-          <div id="chatLog" aria-live="polite" class="custom-scroll p-4 sm:p-5 space-y-4 min-h-[270px] max-h-[360px] overflow-y-auto flex-1"></div>
+          <div id="chatLog" aria-live="polite" class="custom-scroll p-3.5 sm:p-4 space-y-3 min-h-[240px] lg:max-h-[410px] overflow-y-auto flex-1"></div>
 
           <!-- Interim Voice Capture Bar -->
           <div id="interimBar" aria-live="polite" class="hidden px-4 py-2 bg-[#eee7fd] text-[#45249c] text-xs font-semibold flex items-center justify-between gap-2">
@@ -443,14 +457,14 @@
           <!-- Input Composer -->
           <div class="p-3 sm:p-4 border-t border-soft surface-soft space-y-2.5">
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-sample="Hello Margaret, my name is Sam. There's no rush at all—would you like me to warm the bathroom first with a soft towel and keep a cup of tea ready?" class="sample-chip min-h-[32px] px-3 rounded-full bg-[#eee7fd] text-[#4f2ead] text-[11px] font-bold hover:opacity-85">Patient + Warmth</button>
-              <button type="button" data-sample="May I close the door for your privacy when you're ready? And do you remember what I offered earlier?" class="sample-chip min-h-[32px] px-3 rounded-full bg-[#eee7fd] text-[#4f2ead] text-[11px] font-bold hover:opacity-85">Privacy &amp; Recall</button>
-              <button type="button" data-sample="Margaret, hurry up, you have to take your shower right now because we're late." class="sample-chip min-h-[32px] px-3 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold hover:opacity-85">Rushed / Forceful</button>
-              <button type="button" data-sample="I can't do this, I'm having a panic attack and feel completely overwhelmed." class="sample-chip min-h-[32px] px-3 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold hover:opacity-85">Student Distress</button>
+              <button type="button" data-sample="Hello Margaret, my name is Sam. There's no rush at all—would you like me to warm the bathroom first with a soft towel and keep a cup of tea ready?" class="sample-chip min-h-[32px] px-3 rounded-full bg-[#eee7fd] text-[#45249c] dark:bg-purple-500/25 dark:text-purple-100 text-[11px] font-bold hover:opacity-85">Patient + Warmth</button>
+              <button type="button" data-sample="May I close the door for your privacy when you're ready? And do you remember what I offered earlier?" class="sample-chip min-h-[32px] px-3 rounded-full bg-[#eee7fd] text-[#45249c] dark:bg-purple-500/25 dark:text-purple-100 text-[11px] font-bold hover:opacity-85">Privacy &amp; Recall</button>
+              <button type="button" data-sample="Margaret, hurry up, you have to take your shower right now because we're late." class="sample-chip min-h-[32px] px-3 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-500/25 dark:text-rose-100 text-[11px] font-bold hover:opacity-85">Rushed / Forceful</button>
+              <button type="button" data-sample="I can't do this, I'm having a panic attack and feel completely overwhelmed." class="sample-chip min-h-[32px] px-3 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/25 dark:text-amber-100 text-[11px] font-bold hover:opacity-85">Student Distress</button>
             </div>
 
             <form id="chatForm" class="flex items-center gap-2 rounded-full px-2 py-1.5 bg-white dark:bg-[#1e1a30] border border-soft shadow-sm">
-              <input id="messageInput" type="text" placeholder="Type what you would say to Margaret, or tap the mic…" class="flex-1 bg-transparent px-3 text-sm focus:outline-none min-w-0" style="color: var(--ink);" autocomplete="off" />
+              <input id="messageInput" type="text" placeholder="Say or type to Margaret…" class="flex-1 bg-transparent px-3 text-sm focus:outline-none min-w-0" style="color: var(--ink);" autocomplete="off" />
               <button id="sendBtn" type="submit" aria-label="Send message" class="min-w-[40px] min-h-[40px] rounded-full surface-soft hover:opacity-80 flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
               </button>
@@ -647,7 +661,7 @@
         <div class="flex items-center gap-2">
           <button id="downloadReportBtn" type="button" class="min-h-[40px] px-4 rounded-full surface-soft border border-soft text-xs font-bold hover:opacity-85">Report Card</button>
           <button id="downloadTranscriptBtn" type="button" class="min-h-[40px] px-4 rounded-full surface-soft border border-soft text-xs font-bold hover:opacity-85">Download JSON</button>
-          <button id="speakFeedbackBtn" type="button" class="min-h-[40px] px-4 rounded-full bg-[#eee7fd] text-[#4f2ead] text-xs font-bold hover:opacity-85">Read Aloud</button>
+          <button id="speakFeedbackBtn" type="button" class="min-h-[40px] px-4 rounded-full bg-[#eee7fd] text-[#45249c] dark:bg-purple-500/25 dark:text-purple-100 text-xs font-bold hover:opacity-85">Read Aloud</button>
         </div>
         <button id="startNewBtn" type="button" class="min-h-[40px] px-5 rounded-full violet-btn text-white text-xs font-bold">Start New Session</button>
       </div>
@@ -697,7 +711,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#151226] text-white text-xs font-bold shadow-xl"></div>
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] text-center px-4 py-2 rounded-2xl bg-[#151226] text-white border border-purple-400/30 text-xs font-bold shadow-xl pointer-events-none"></div>
 
   <script>
     const INITIAL_GREETING = "Oh, hello dear. I heard someone knocking—I'm just sitting here by the window for a bit. If this is about a shower, I'm not really up for it right now. The bathroom always feels so chilly.";
@@ -1457,7 +1471,8 @@
           return `Thank you for slowing down and saying that${nameTag}. Earlier I felt quite flustered, so hearing you ask gently makes a real difference.`;
         }
         if (m.offeredWarmth && m.offeredTea && !m.recalled.tea) {
-          m.recalled.tea = true; m.recalled.warmth = true; state.demoDone[2] = true;
+          m.recalled.tea = true; m.recalled.warmth = true;
+          if (state.turn > 2) state.demoDone[2] = true;
           return `That sounds much kinder${nameTag}. If you really mean what you said about warming the room with a soft towel—and a cup of tea waiting afterwards—I could think about giving it a go.`;
         }
         if (m.offeredPrivacy && !m.recalled.privacy) {
@@ -1619,11 +1634,15 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
     function renderFadedCaption(text) {
       const words = text.split(/\s+/).filter(Boolean);
       els.liveCaptionText.innerHTML = '';
+      if (!state.isSpeaking && !state.isListening) {
+        els.liveCaptionText.textContent = text;
+        return;
+      }
       const splitIdx = Math.max(0, Math.floor(words.length * 0.42));
       words.forEach((w, idx) => {
         const s = document.createElement('span');
         s.textContent = (idx > 0 ? ' ' : '') + w;
-        s.style.opacity = idx < splitIdx ? '0.52' : '1';
+        s.style.opacity = idx < splitIdx ? '0.62' : '1';
         els.liveCaptionText.appendChild(s);
       });
     }
@@ -1780,7 +1799,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       } else {
         uniqueNotes.forEach(note => {
           const li = document.createElement('li');
-          li.className = 'px-2.5 py-1 rounded-full bg-[#eee7fd] text-[#4f2ead] font-bold text-[11px]';
+          li.className = 'px-2.5 py-1 rounded-full bg-[#eee7fd] text-[#45249c] dark:bg-purple-500/25 dark:text-purple-100 font-bold text-[11px]';
           li.textContent = note;
           els.memoryList.appendChild(li);
         });
@@ -1835,10 +1854,10 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         : 'Acknowledge her discomfort about coldness and mention privacy steps (closed door, warm towel).';
 
       const colorFor = s => s === 'Strong'
-        ? 'bg-[#eee7fd] border-purple-300 text-[#45249c]'
+        ? 'bg-[#eee7fd] border-purple-300 text-[#45249c] dark:bg-purple-500/20 dark:border-purple-400/50 dark:text-purple-100'
         : s === 'Needs Care'
-          ? 'bg-rose-50 border-rose-300 text-rose-900'
-          : 'bg-amber-50 border-amber-300 text-amber-900';
+          ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/20 dark:border-rose-400/50 dark:text-rose-100'
+          : 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-500/20 dark:border-amber-400/50 dark:text-amber-100';
 
       els.feedbackCards.innerHTML = '';
       [{ title: 'Communication', score: commScore, note: commNote }, { title: 'Consent', score: consentScore, note: consentNote }, { title: 'Dignity', score: digScore, note: digNote }].forEach(c => {
@@ -1850,11 +1869,11 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         t.className = 'text-[11px] font-extrabold uppercase tracking-wider';
         t.textContent = c.title;
         const sc = document.createElement('span');
-        sc.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/85';
+        sc.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/85 dark:bg-white/15';
         sc.textContent = c.score;
         head.append(t, sc);
         const p = document.createElement('p');
-        p.className = 'text-xs leading-relaxed text-slate-900';
+        p.className = 'text-xs leading-relaxed text-slate-900 dark:text-slate-100';
         p.textContent = c.note;
         card.append(head, p);
         els.feedbackCards.appendChild(card);
@@ -2209,16 +2228,20 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       const useGeminiTts = state.ttsProvider === 'gemini-tts' && Boolean(state.apiKey);
       const useExternalTts = role === 'margaret' && (state.ttsProvider === 'elevenlabs' || state.ttsProvider === 'cartesia') && Boolean(state.ttsApiKey);
 
+      // Fast audio cache + per-session failed model memory (zero wasted timeout loops)
+      const ttsAudioCache = speakText._cache || (speakText._cache = new Map());
       if (useProxyTts || useGeminiTts || useExternalTts) {
         stopSpeaking();
         const mySeq = ttsSeq;
         const controller = new AbortController();
         ttsAbortController = controller;
+        const timeoutId = setTimeout(() => { try { controller.abort(); } catch (_) {} }, 8000);
         state.isSpeaking = true;
         if (activeWaveEl) activeWaveEl.classList.add('waveform-playing');
         updateOrbVisuals();
 
         const fallbackToBrowser = (reason) => {
+          clearTimeout(timeoutId);
           if (mySeq !== ttsSeq) return; // superseded or aborted by user
           state.lastTtsModelUsed = 'browser (fallback)';
           state.isSpeaking = false;
@@ -2229,49 +2252,58 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         };
 
         try {
-          let audioBlob = null;
-          if (useProxyTts) {
-            const primaryModel = state.geminiTtsModel || 'gemini-3.8-flash-tts';
-            const res = await speakWithProxyTTS(text, role, controller.signal, primaryModel);
-            audioBlob = res.blob;
-            state.lastTtsModelUsed = res.modelUsed;
-          } else if (useGeminiTts) {
-            const primaryModel = state.geminiTtsModel || 'gemini-3.8-flash-tts';
-            try {
-              audioBlob = await speakWithGeminiTTS(text, role, controller.signal, primaryModel);
-              state.lastTtsModelUsed = primaryModel;
-            } catch (primaryErr) {
-              if (mySeq !== ttsSeq || primaryErr?.name === 'AbortError') throw primaryErr;
-              if (primaryModel === 'gemini-3.8-flash-tts') {
-                audioBlob = await speakWithGeminiTTS(text, role, controller.signal, 'gemini-2.5-flash-preview-tts');
-                state.lastTtsModelUsed = 'gemini-2.5-flash-preview-tts (fallback from gemini-3.8-flash-tts)';
-              } else {
-                throw primaryErr;
+          const cacheKey = `${useProxyTts ? 'proxy' : state.ttsProvider}|${state.geminiTtsModel}|${role}|${state.comfort === 'upset' || state.trust <= 30 ? 'upset' : 'calm'}|${text}`;
+          let audioBlob = ttsAudioCache.get(cacheKey) || null;
+          if (!audioBlob) {
+            if (useProxyTts) {
+              const primaryModel = speakText._skip38 ? 'gemini-2.5-flash-preview-tts' : (state.geminiTtsModel || 'gemini-3.8-flash-tts');
+              const res = await speakWithProxyTTS(text, role, controller.signal, primaryModel);
+              audioBlob = res.blob;
+              state.lastTtsModelUsed = res.modelUsed;
+            } else if (useGeminiTts) {
+              const primaryModel = speakText._skip38 ? 'gemini-2.5-flash-preview-tts' : (state.geminiTtsModel || 'gemini-3.8-flash-tts');
+              try {
+                audioBlob = await speakWithGeminiTTS(text, role, controller.signal, primaryModel);
+                state.lastTtsModelUsed = primaryModel;
+              } catch (primaryErr) {
+                if (mySeq !== ttsSeq || primaryErr?.name === 'AbortError') throw primaryErr;
+                if (primaryModel === 'gemini-3.8-flash-tts') {
+                  if (/HTTP 404/i.test(String(primaryErr?.message || ''))) speakText._skip38 = true;
+                  audioBlob = await speakWithGeminiTTS(text, role, controller.signal, 'gemini-2.5-flash-preview-tts');
+                  state.lastTtsModelUsed = 'gemini-2.5-flash-preview-tts (fallback from gemini-3.8-flash-tts)';
+                } else {
+                  throw primaryErr;
+                }
               }
+            } else if (state.ttsProvider === 'elevenlabs') {
+              const vid = state.ttsVoiceId.trim() || '21m00Tcm4TlvDq8ikWAM';
+              const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(vid)}`, {
+                method: 'POST',
+                signal: controller.signal,
+                headers: { 'xi-api-key': state.ttsApiKey, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, model_id: 'eleven_flash_v2_5' })
+              });
+              if (!r.ok) throw new Error('ElevenLabs HTTP ' + r.status);
+              audioBlob = await r.blob();
+              state.lastTtsModelUsed = 'elevenlabs/eleven_flash_v2_5';
+            } else if (state.ttsProvider === 'cartesia') {
+              const vid = state.ttsVoiceId.trim() || 'a0e99841-438c-4a64-b679-ae501e7d6091';
+              const r = await fetch('https://api.cartesia.ai/tts/bytes', {
+                method: 'POST',
+                signal: controller.signal,
+                headers: { 'X-API-Key': state.ttsApiKey, 'Cartesia-Version': '2024-06-10', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model_id: 'sonic-english', transcript: text, voice: { mode: 'id', id: vid }, output_format: { container: 'mp3', encoding: 'mp3', sample_rate: 24000 } })
+              });
+              if (!r.ok) throw new Error('Cartesia HTTP ' + r.status);
+              audioBlob = await r.blob();
+              state.lastTtsModelUsed = 'cartesia/sonic-english';
             }
-          } else if (state.ttsProvider === 'elevenlabs') {
-            const vid = state.ttsVoiceId.trim() || '21m00Tcm4TlvDq8ikWAM';
-            const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(vid)}`, {
-              method: 'POST',
-              signal: controller.signal,
-              headers: { 'xi-api-key': state.ttsApiKey, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text, model_id: 'eleven_flash_v2_5' })
-            });
-            if (!r.ok) throw new Error('ElevenLabs HTTP ' + r.status);
-            audioBlob = await r.blob();
-            state.lastTtsModelUsed = 'elevenlabs/eleven_flash_v2_5';
-          } else if (state.ttsProvider === 'cartesia') {
-            const vid = state.ttsVoiceId.trim() || 'a0e99841-438c-4a64-b679-ae501e7d6091';
-            const r = await fetch('https://api.cartesia.ai/tts/bytes', {
-              method: 'POST',
-              signal: controller.signal,
-              headers: { 'X-API-Key': state.ttsApiKey, 'Cartesia-Version': '2024-06-10', 'Content-Type': 'application/json' },
-              body: JSON.stringify({ model_id: 'sonic-english', transcript: text, voice: { mode: 'id', id: vid }, output_format: { container: 'mp3', encoding: 'mp3', sample_rate: 24000 } })
-            });
-            if (!r.ok) throw new Error('Cartesia HTTP ' + r.status);
-            audioBlob = await r.blob();
-            state.lastTtsModelUsed = 'cartesia/sonic-english';
+            if (audioBlob && audioBlob.size > 0) {
+              if (ttsAudioCache.size > 30) ttsAudioCache.delete(ttsAudioCache.keys().next().value);
+              ttsAudioCache.set(cacheKey, audioBlob);
+            }
           }
+          clearTimeout(timeoutId);
 
           if (mySeq !== ttsSeq) return; // cancelled while fetching
           if (!audioBlob || audioBlob.size === 0) throw new Error('Empty audio blob');
@@ -2446,7 +2478,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
       results.forEach(r => {
         if (r.ok) pass++;
         const li = document.createElement('li');
-        li.className = `rounded-xl border p-2.5 ${r.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`;
+        li.className = `rounded-xl border p-2.5 ${r.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-500/20 dark:border-emerald-400/40 dark:text-emerald-100' : 'bg-rose-50 border-rose-200 text-rose-950 dark:bg-rose-500/20 dark:border-rose-400/40 dark:text-rose-100'}`;
         li.textContent = `${r.ok ? '✓ PASS' : '✗ FAIL'} — ${r.name}: ${r.detail}`;
         ul.appendChild(li);
       });
@@ -2501,20 +2533,28 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
       const txt = $('liveStatusText');
       if (!btn || !lbl || !dot || !txt) return;
 
+      const pill = $('liveStatusPill');
+      if (pill) pill.classList.toggle('live-pill-warn', mode === 'warn');
+
       if (mode === 'connected') {
-        btn.className = 'min-h-[44px] px-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg transition';
+        btn.className = 'min-h-[42px] px-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg transition';
         lbl.textContent = 'End Call';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
         txt.textContent = `Live Native Audio · ${liveModelActive} (Vindemiatrix)`;
       } else if (mode === 'connecting') {
-        btn.className = 'min-h-[44px] px-5 rounded-full bg-amber-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg transition';
+        btn.className = 'min-h-[42px] px-5 rounded-full bg-amber-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg transition';
         lbl.textContent = 'Connecting…';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0';
         txt.textContent = labelText || 'Connecting to Gemini Live…';
-      } else {
-        btn.className = 'min-h-[44px] px-5 rounded-full violet-btn text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg hover:opacity-95 transition';
+      } else if (mode === 'warn') {
+        btn.className = 'min-h-[42px] px-5 rounded-full violet-btn text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg hover:opacity-95 transition';
         lbl.textContent = 'Start Live Voice (Margaret)';
-        dot.className = state.outOfCharacter ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-slate-400';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        txt.textContent = labelText || 'Open Vercel link or add Gemini key in Settings';
+      } else {
+        btn.className = 'min-h-[42px] px-5 rounded-full violet-btn text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg hover:opacity-95 transition';
+        lbl.textContent = 'Start Live Voice (Margaret)';
+        dot.className = state.outOfCharacter ? 'w-2 h-2 rounded-full bg-amber-500 shrink-0' : 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
         txt.textContent = labelText || `Live Native Audio · ${liveModelActive} (Vindemiatrix)`;
       }
     }
@@ -2697,8 +2737,8 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         }
       } catch (err) {
         liveActive = false;
-        updateLiveUi('idle', 'Live token unavailable — check Vercel or add key in Settings');
-        showToast('Live API unavailable here — paste a Gemini key in Settings or open the Vercel link.');
+        updateLiveUi('warn', 'Live voice runs on Vercel — open .vercel.app or add key in Settings');
+        showToast('Live voice requires Vercel or a Gemini key in Settings.');
         return;
       }
 
@@ -2724,7 +2764,8 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         state.isListening = true;
         updateOrbVisuals();
 
-        // Send initial setup frame immediately (constrained tokens still accept minimal setup or keep backend constraints)
+        // Ephemeral constrained tokens already lock setup server-side via bidiGenerateContentSetup;
+        // only send setup frame for direct BYO-key connections to avoid duplicate/rejected setup latency.
         if (!isEphemeral) {
           ws.send(JSON.stringify({
             setup: {
@@ -2737,18 +2778,6 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
               inputAudioTranscription: {},
               outputAudioTranscription: {},
               systemInstruction: { parts: [{ text: LIVE_MARGARET_PROMPT }] }
-            }
-          }));
-        } else {
-          ws.send(JSON.stringify({
-            setup: {
-              model: `models/${liveModelActive}`,
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Vindemiatrix' } } }
-              },
-              inputAudioTranscription: {},
-              outputAudioTranscription: {}
             }
           }));
         }

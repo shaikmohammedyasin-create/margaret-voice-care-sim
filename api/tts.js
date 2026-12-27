@@ -76,6 +76,7 @@ export default async function handler(req, res) {
         {
           method: 'POST',
           headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
           body: JSON.stringify(payload)
         }
       );
