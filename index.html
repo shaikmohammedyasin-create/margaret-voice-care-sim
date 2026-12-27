@@ -436,6 +436,14 @@
           <p class="text-[11px] text-muted mt-1">In production, route calls through a backend proxy so keys never sit in the browser.</p>
         </div>
         <div>
+          <label for="sttProviderSelect" class="block font-bold mb-1">Voice Input (STT)</label>
+          <select id="sttProviderSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
+            <option value="gemini-stt">Gemini Audio Transcription (uses Gemini key)</option>
+            <option value="browser-stt">Browser Web Speech API (Free / No Key)</option>
+          </select>
+          <p class="text-[10.5px] text-muted mt-1">Handles accents &amp; pauses (~2.8s silence auto-stop, 30s cap). Auto-falls back to Browser Web Speech if no key is entered.</p>
+        </div>
+        <div>
           <label for="ttsProviderSelect" class="block font-bold mb-1">Realistic Voice API (Optional · Free Tiers)</label>
           <select id="ttsProviderSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
             <option value="browser">Browser Web Speech (Built-in · $0 unlimited)</option>
@@ -576,6 +584,7 @@
       dark: false,
       engine: 'local',
       apiKey: '',
+      sttProvider: 'browser-stt',
       voiceRate: 0.88,
       voiceURI: '',
       ttsProvider: 'browser',
@@ -590,6 +599,7 @@
       lastSpeakerRole: 'margaret',
       isSpeaking: false,
       isListening: false,
+      isTranscribing: false,
       isStartingMic: false,
       micAborted: false,
       voiceCapturedText: '',
@@ -813,10 +823,25 @@
       }
     }
 
-    // Speech Recognition — hardened lifecycle
+    // Speech Recognition — Gemini Audio STT (MediaRecorder) + Hardened Continuous Browser STT
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const hasMediaRecorder = typeof window.MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     let recognition = null;
-    if (!SpeechRec) {
+    let sttAbortController = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let activeRecStream = null;
+    let sttAudioCtx = null;
+    let sttMeterRaf = null;
+    let sttMaxTimer = null;
+    let sttSilenceTimer = null;
+    let sttShouldSubmit = true;
+    let sttSpeechDetected = false;
+    let browserPauseTimer = null;
+    let browserAccumFinal = '';
+    let browserLatestCombined = '';
+
+    if (!SpeechRec && !hasMediaRecorder) {
       els.micSupportNote.textContent = 'Microphone input requires Chrome, Edge, or Safari. You can still type or click the Guided Demo steps, and spoken replies work in most browsers.';
       els.micSupportNote.classList.remove('hidden');
       [els.studioMicBtn, els.chatMicBtn].forEach(btn => {
@@ -825,21 +850,233 @@
       });
     }
 
+    function pickBestAudioMime() {
+      if (typeof window.MediaRecorder === 'undefined') return '';
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+      for (const c of candidates) {
+        try { if (MediaRecorder.isTypeSupported(c)) return c; } catch (_) {}
+      }
+      return '';
+    }
+
+    function stopSttMicTracksAndMeter() {
+      clearTimeout(sttMaxTimer); sttMaxTimer = null;
+      clearTimeout(sttSilenceTimer); sttSilenceTimer = null;
+      clearTimeout(browserPauseTimer); browserPauseTimer = null;
+      if (sttMeterRaf) { cancelAnimationFrame(sttMeterRaf); sttMeterRaf = null; }
+      const core = document.querySelector('.orb-core');
+      const aura = document.querySelector('.orb-aura');
+      if (core) core.style.transform = '';
+      if (aura) aura.style.transform = '';
+      if (activeRecStream) {
+        try { activeRecStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        activeRecStream = null;
+      }
+      if (sttAudioCtx) {
+        try { sttAudioCtx.close(); } catch (_) {}
+        sttAudioCtx = null;
+      }
+    }
+
+    function setMicUiActive(active, statusMsg) {
+      els.studioMicBtn.classList.toggle('mic-active', active);
+      els.chatMicBtn.classList.toggle('mic-active', active);
+      els.interimBar.classList.toggle('hidden', !active);
+      if (active && statusMsg) els.interimText.textContent = statusMsg;
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = () => reject(new Error('Failed to encode audio'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function transcribeWithGeminiSTT(audioBlob, mimeType) {
+      if (!state.apiKey) throw new Error('No runtime Gemini API key');
+      const base64Audio = await blobToBase64(audioBlob);
+      const cleanMimeType = (mimeType || audioBlob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+      const controller = new AbortController();
+      sttAbortController = controller;
+      const timeoutId = setTimeout(() => { try { controller.abort(); } catch (_) {} }, 15000);
+      try {
+        const resp = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+          {
+            method: 'POST',
+            headers: { 'x-goog-api-key': state.apiKey, 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: "Transcribe the user's spoken audio verbatim into plain English text. Preserve exact wording (including hesitations, distress statements, names, and care words like shower, washcloth, towel, tea). Output ONLY the transcript text with no quotes, labels, or commentary. If the audio is silent or unintelligible, return an empty string." },
+                  { inlineData: { mimeType: cleanMimeType, data: base64Audio } }
+                ]
+              }],
+              generationConfig: { temperature: 0 }
+            })
+          }
+        );
+        if (!resp.ok) throw new Error(`Gemini STT HTTP ${resp.status}`);
+        const data = await resp.json();
+        return String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      } finally {
+        clearTimeout(timeoutId);
+        if (sttAbortController === controller) sttAbortController = null;
+      }
+    }
+
+    async function startGeminiRecording() {
+      stopSpeaking();
+      state.isStartingMic = true;
+      state.micAborted = false;
+      sttShouldSubmit = true;
+      sttSpeechDetected = false;
+      recordedChunks = [];
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        if (state.micAborted || state.outOfCharacter) {
+          stream.getTracks().forEach(t => t.stop());
+          state.isStartingMic = false;
+          return;
+        }
+        activeRecStream = stream;
+        const chosenMime = pickBestAudioMime();
+        const recOptions = chosenMime ? { mimeType: chosenMime } : undefined;
+        mediaRecorder = recOptions ? new MediaRecorder(stream, recOptions) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          const shouldSubmit = sttShouldSubmit && !state.micAborted;
+          const mimeUsed = mediaRecorder?.mimeType || chosenMime || 'audio/webm';
+          const chunks = recordedChunks.slice();
+          recordedChunks = [];
+          mediaRecorder = null;
+          state.isListening = false;
+          state.isStartingMic = false;
+          stopSttMicTracksAndMeter();
+          setMicUiActive(false);
+
+          if (!shouldSubmit || !chunks.length) {
+            updateOrbVisuals();
+            return;
+          }
+
+          const blob = new Blob(chunks, { type: mimeUsed });
+          if (blob.size < 400) {
+            showToast("Didn't catch that — try speaking a bit closer to the mic");
+            updateOrbVisuals();
+            return;
+          }
+
+          state.isTranscribing = true;
+          updateOrbVisuals();
+          try {
+            const transcript = await transcribeWithGeminiSTT(blob, mimeUsed);
+            state.isTranscribing = false;
+            updateOrbVisuals();
+            if (state.micAborted) return;
+            if (!transcript) {
+              showToast("Didn't catch that — try speaking a bit closer to the mic");
+              return;
+            }
+            handleStudentTurn(transcript);
+          } catch (err) {
+            state.isTranscribing = false;
+            updateOrbVisuals();
+            if (state.micAborted || err?.name === 'AbortError') return;
+            showToast('Gemini STT unavailable — switched to Browser Web Speech.');
+            state.sttProvider = 'browser-stt';
+            if ($('sttProviderSelect')) $('sttProviderSelect').value = 'browser-stt';
+          }
+        };
+
+        // Drive live Web Audio orb volume pulse + generous 2.8s silence auto-stop after speech starts
+        try {
+          sttAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = sttAudioCtx.createMediaStreamSource(stream);
+          const analyser = sttAudioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          const core = document.querySelector('.orb-core');
+          const aura = document.querySelector('.orb-aura');
+          const loop = () => {
+            if (!state.isListening) return;
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a, b) => a + b, 0) / data.length;
+            const scale = 1 + Math.min(0.18, avg / 420);
+            if (core) core.style.transform = `scale(${scale.toFixed(3)})`;
+            if (aura) aura.style.transform = `scale(${(scale + 0.08).toFixed(3)})`;
+
+            if (avg > 12) {
+              sttSpeechDetected = true;
+              clearTimeout(sttSilenceTimer);
+              sttSilenceTimer = setTimeout(() => {
+                if (state.isListening && mediaRecorder && mediaRecorder.state === 'recording') {
+                  finishListening();
+                }
+              }, 2800);
+              els.interimText.textContent = 'Listening… (pauses allowed, stops after ~2.8s silence or click Stop)';
+            }
+            sttMeterRaf = requestAnimationFrame(loop);
+          };
+          sttMeterRaf = requestAnimationFrame(loop);
+        } catch (_) {}
+
+        mediaRecorder.start(250);
+        state.isStartingMic = false;
+        state.isListening = true;
+        setMicUiActive(true, 'Listening… speak naturally (click Stop when done · 30s max)');
+        renderFadedCaption('Listening…');
+        updateOrbVisuals();
+
+        // 30s safety cap
+        sttMaxTimer = setTimeout(() => {
+          if (state.isListening && mediaRecorder && mediaRecorder.state === 'recording') {
+            showToast('30s recording cap reached — transcribing now…');
+            finishListening();
+          }
+        }, 30000);
+      } catch (err) {
+        state.isStartingMic = false;
+        state.isListening = false;
+        stopSttMicTracksAndMeter();
+        setMicUiActive(false);
+        if (SpeechRec) {
+          showToast('Mic recorder unavailable — trying Browser Web Speech.');
+          startBrowserRecognition();
+        } else {
+          showToast('Microphone permission denied or unavailable. Please type instead.');
+        }
+        updateOrbVisuals();
+      }
+    }
+
     function initRecognition() {
       if (!SpeechRec) return null;
       const rec = new SpeechRec();
       rec.lang = 'en-US';
       rec.interimResults = true;
-      rec.continuous = false;
+      rec.continuous = true;
       rec.onstart = () => {
         state.isStartingMic = false;
         state.isListening = true;
         state.micAborted = false;
         state.voiceCapturedText = '';
-        els.studioMicBtn.classList.add('mic-active');
-        els.chatMicBtn.classList.add('mic-active');
-        els.interimBar.classList.remove('hidden');
-        els.interimText.textContent = 'Speak naturally to Margaret…';
+        browserAccumFinal = '';
+        browserLatestCombined = '';
+        setMicUiActive(true, 'Speak naturally to Margaret… (~2.2s pause auto-sends)');
         updateOrbVisuals();
       };
       rec.onresult = event => {
@@ -850,20 +1087,32 @@
           if (event.results[i].isFinal) finalChunk += piece + ' ';
           else interimChunk += piece;
         }
-        const combined = (finalChunk + interimChunk).trim();
-        state.voiceCapturedText = finalChunk.trim() || combined;
-        els.interimText.textContent = combined || 'Listening…';
-        renderFadedCaption(combined || 'Listening…');
+        browserAccumFinal = finalChunk.trim();
+        browserLatestCombined = (finalChunk + interimChunk).trim();
+        state.voiceCapturedText = browserLatestCombined;
+        els.interimText.textContent = browserLatestCombined || 'Listening…';
+        renderFadedCaption(browserLatestCombined || 'Listening…');
+
+        // Auto-submit only after a ~2.2s pause so short hesitations aren't cut off
+        clearTimeout(browserPauseTimer);
+        if (browserLatestCombined) {
+          browserPauseTimer = setTimeout(() => {
+            if (state.isListening && recognition) {
+              try { recognition.stop(); } catch (_) {}
+            }
+          }, 2200);
+        }
       };
       rec.onerror = event => {
         state.isStartingMic = false;
+        clearTimeout(browserPauseTimer); browserPauseTimer = null;
         const err = event.error;
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           state.micAborted = true;
           showToast('Microphone permission denied. Please allow mic access or type.');
         } else if (err === 'no-speech') {
           state.micAborted = true;
-          showToast('No speech heard. Tap the mic and try again.');
+          showToast("Didn't catch that — try speaking a bit closer to the mic");
         } else if (err === 'audio-capture') {
           state.micAborted = true;
           showToast('No microphone detected on this device.');
@@ -873,24 +1122,24 @@
         }
       };
       rec.onend = () => {
+        clearTimeout(browserPauseTimer); browserPauseTimer = null;
         state.isStartingMic = false;
         state.isListening = false;
-        els.studioMicBtn.classList.remove('mic-active');
-        els.chatMicBtn.classList.remove('mic-active');
-        els.interimBar.classList.add('hidden');
+        setMicUiActive(false);
         updateOrbVisuals();
-        const captured = state.voiceCapturedText.trim();
+        const captured = (browserAccumFinal || browserLatestCombined || state.voiceCapturedText).trim();
         state.voiceCapturedText = '';
+        browserAccumFinal = '';
+        browserLatestCombined = '';
         if (!state.micAborted && captured) handleStudentTurn(captured);
+        else if (!state.micAborted && !captured) showToast("Didn't catch that — try speaking a bit closer to the mic");
         state.micAborted = false;
       };
       return rec;
     }
 
-    function toggleMic() {
+    function startBrowserRecognition() {
       if (!SpeechRec) return showToast('Voice input unavailable in this browser.');
-      if (state.outOfCharacter) return showToast('Paused in Trainer Support Mode. Click Restart first.');
-      if (state.isListening || state.isStartingMic) return abortListening();
       stopSpeaking();
       if (!recognition) recognition = initRecognition();
       try {
@@ -899,13 +1148,49 @@
       } catch (_) { state.isStartingMic = false; }
     }
 
+    function finishListening() {
+      clearTimeout(sttMaxTimer); sttMaxTimer = null;
+      clearTimeout(sttSilenceTimer); sttSilenceTimer = null;
+      clearTimeout(browserPauseTimer); browserPauseTimer = null;
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        sttShouldSubmit = true;
+        try { mediaRecorder.stop(); } catch (_) {}
+        return;
+      }
+      if (recognition && state.isListening) {
+        try { recognition.stop(); } catch (_) {}
+        return;
+      }
+    }
+
+    function toggleMic() {
+      if (state.outOfCharacter) return showToast('Paused in Trainer Support Mode. Click Restart first.');
+      if (state.isTranscribing) return abortListening();
+      if (state.isListening || state.isStartingMic) return finishListening();
+      stopSpeaking();
+      const useGeminiStt = state.sttProvider === 'gemini-stt' && Boolean(state.apiKey) && hasMediaRecorder;
+      if (useGeminiStt) return startGeminiRecording();
+      if (!SpeechRec && !hasMediaRecorder) return showToast('Voice input unavailable in this browser.');
+      return startBrowserRecognition();
+    }
+
     function abortListening() {
       state.micAborted = true;
+      sttShouldSubmit = false;
       state.isStartingMic = false;
       state.isListening = false;
-      els.studioMicBtn.classList.remove('mic-active');
-      els.chatMicBtn.classList.remove('mic-active');
-      els.interimBar.classList.add('hidden');
+      state.isTranscribing = false;
+      if (sttAbortController) {
+        try { sttAbortController.abort(); } catch (_) {}
+        sttAbortController = null;
+      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        try { mediaRecorder.stop(); } catch (_) {}
+      }
+      mediaRecorder = null;
+      recordedChunks = [];
+      stopSttMicTracksAndMeter();
+      setMicUiActive(false);
       if (recognition) { try { recognition.abort(); } catch (_) {} }
       updateOrbVisuals();
     }
@@ -1175,6 +1460,9 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       if (state.outOfCharacter) {
         els.orbStage.classList.add('orb-state-trainer');
         els.orbStatusLabel.textContent = 'Out of Character · Trainer Support';
+      } else if (state.isTranscribing) {
+        els.orbStage.classList.add('orb-state-listening');
+        els.orbStatusLabel.textContent = 'Transcribing…';
       } else if (state.isListening) {
         els.orbStage.classList.add('orb-state-listening');
         els.orbStatusLabel.textContent = 'Listening…';
@@ -1447,7 +1735,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
     els.themeToggleBtn.addEventListener('click', () => { state.dark = !state.dark; applyTheme(); });
     els.studioMicBtn.addEventListener('click', toggleMic);
     els.chatMicBtn.addEventListener('click', toggleMic);
-    els.stopMicBtn.addEventListener('click', abortListening);
+    els.stopMicBtn.addEventListener('click', finishListening);
     els.voiceReplayBtn.addEventListener('click', () => {
       if (state.muted) showToast('Voice is muted — tap speaker icon to unmute.');
       speakText(state.lastSpokenText, state.lastSpeakerRole);
@@ -1530,6 +1818,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       const prevApiKey = state.apiKey;
       state.engine = els.engineSelect.value;
       state.apiKey = els.geminiApiKey.value.trim();
+      state.sttProvider = $('sttProviderSelect').value || 'browser-stt';
       state.voiceRate = Number(els.voiceRate.value);
       state.voiceURI = els.voiceSelect.value;
       state.trainerContact = els.trainerContactInput.value.trim() || state.trainerContact;
@@ -1539,11 +1828,17 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       state.ttsApiKey = $('ttsApiKey').value.trim();
       state.ttsVoiceId = $('ttsVoiceId').value.trim();
 
-      // Auto-default to Gemini Native TTS the first time a Gemini API key is saved in RAM
-      if (!prevApiKey && state.apiKey && state.ttsProvider === 'browser') {
-        state.ttsProvider = 'gemini-tts';
-        $('ttsProviderSelect').value = 'gemini-tts';
-        syncSettingsVisibility();
+      // Auto-default to Gemini Native STT & TTS the first time a Gemini API key is saved in RAM
+      if (!prevApiKey && state.apiKey) {
+        if (state.sttProvider === 'browser-stt') {
+          state.sttProvider = 'gemini-stt';
+          $('sttProviderSelect').value = 'gemini-stt';
+        }
+        if (state.ttsProvider === 'browser') {
+          state.ttsProvider = 'gemini-tts';
+          $('ttsProviderSelect').value = 'gemini-tts';
+          syncSettingsVisibility();
+        }
       }
 
       closeModal(els.settingsModal);
@@ -1845,7 +2140,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
     toggleMic = function() {
       const wasListening = state.isListening;
       _origToggleMic();
-      if (!wasListening && !state.outOfCharacter && SpeechRec) setTimeout(() => { if (state.isListening || state.isStartingMic) startMicMeter(); }, 180);
+      if (!wasListening && !state.outOfCharacter && SpeechRec && state.sttProvider !== 'gemini-stt') setTimeout(() => { if (state.isListening || state.isStartingMic) startMicMeter(); }, 180);
       else stopMicMeter();
     };
 
@@ -1867,6 +2162,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         outOfCharacter: state.outOfCharacter,
         counts: state.counts,
         engine: state.engine,
+        sttProvider: state.sttProvider,
         ttsProvider: state.ttsProvider,
         ttsModel: state.lastTtsModelUsed || (state.ttsProvider === 'gemini-tts' ? `${state.geminiTtsModel} (24 kHz WAV)` : state.ttsProvider),
         geminiTtsVoice: state.ttsProvider === 'gemini-tts' ? `${state.geminiTtsVoice} (trainer: Charon)` : null,
