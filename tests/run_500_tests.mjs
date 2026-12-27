@@ -472,9 +472,6 @@ const optionContracts = [
   ['geminiTtsModelSelect', 'gemini-3.8-flash-tts'],
   ['geminiTtsModelSelect', 'gemini-2.5-flash-preview-tts'],
   ['geminiTtsVoiceSelect', 'Vindemiatrix'],
-  ['geminiTtsVoiceSelect', 'Aoede'],
-  ['geminiTtsVoiceSelect', 'Kore'],
-  ['geminiTtsVoiceSelect', 'Leda'],
   ['ttsProviderSelect', 'gemini-tts'],
   ['ttsProviderSelect', 'browser'],
   ['ttsProviderSelect', 'elevenlabs'],
@@ -490,6 +487,13 @@ for (const [sel, val] of optionContracts) {
     const block = html.match(new RegExp(`id="${sel}"[\\s\\S]*?</select>`));
     const ok = Boolean(block) && block[0].includes(`value="${val}"`);
     return { pass: ok, actual: ok ? 'Present' : 'Missing' };
+  });
+}
+for (const removed of ['Aoede', 'Kore', 'Leda']) {
+  test(C2, `Dropdown #geminiTtsVoiceSelect excludes youthful option "${removed}"`, 'absent', () => {
+    const block = html.match(/id="geminiTtsVoiceSelect"[\s\S]*?<\/select>/);
+    const ok = Boolean(block) && !block[0].includes(`value="${removed}"`);
+    return { pass: ok, actual: ok ? 'Locked out' : 'Still present' };
   });
 }
 
@@ -627,7 +631,7 @@ test(C3, '3.8 TTS responseModalities is ["AUDIO"]', '["AUDIO"]', () => ({ pass: 
 test(C3, '3.8 TTS default Margaret voice is Vindemiatrix', 'Vindemiatrix', () => ({ pass: captured38.body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName === 'Vindemiatrix', actual: captured38.body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName }));
 
 for (const v of ['Aoede', 'Kore', 'Leda', 'Vindemiatrix']) {
-  test(C3, `3.8 TTS supports Margaret voice ${v}`, v, async () => {
+  test(C3, `3.8 TTS locks Margaret voice to Vindemiatrix (even if state=${v})`, 'Vindemiatrix', async () => {
     env.setFetch(async (url, opts) => {
       captured38 = { url, opts, body: JSON.parse(opts.body) };
       return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: fakeWavB64 } }] } }] }) };
@@ -635,7 +639,7 @@ for (const v of ['Aoede', 'Kore', 'Leda', 'Vindemiatrix']) {
     env.eval(`state.apiKey = "TEST_RUNTIME_KEY"; state.geminiTtsVoice = "${v}"`);
     await env.eval('speakWithGeminiTTS("Hello.", "margaret", new AbortController().signal, "gemini-3.8-flash-tts")');
     const got = captured38.body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName;
-    return { pass: got === v, actual: got };
+    return { pass: got === 'Vindemiatrix', actual: got };
   });
 }
 test(C3, '3.8 TTS Trainer voice is Charon', 'Charon', async () => {
@@ -689,7 +693,7 @@ test(C3, '2.5 TTS temperature is 1 (>= 0.5)', '1', () => ({ pass: captured25.bod
 test(C3, '2.5 TTS responseModalities is ["AUDIO"]', '["AUDIO"]', () => ({ pass: JSON.stringify(captured25.body.generationConfig.responseModalities) === '["AUDIO"]', actual: JSON.stringify(captured25.body.generationConfig.responseModalities) }));
 test(C3, '2.5 TTS sends x-goog-api-key header', 'present', () => ({ pass: captured25.opts.headers['x-goog-api-key'] === 'TEST_RUNTIME_KEY', actual: 'Present' }));
 test(C3, '2.5 TTS omits systemInstruction', 'undefined', () => ({ pass: captured25.body.systemInstruction === undefined, actual: 'undefined' }));
-test(C3, '2.5 TTS includes tone-guided prompt prefix for Margaret', 'contains "Speak as"', () => ({ pass: /Speak as a gentle/i.test(captured25.body.contents[0].parts[0].text), actual: captured25.body.contents[0].parts[0].text.slice(0, 50) }));
+test(C3, '2.5 TTS includes tone-guided prompt prefix for Margaret', 'contains "Speak as" grandmother', () => ({ pass: /Speak as a warm, gentle.*grandmother/i.test(captured25.body.contents[0].parts[0].text), actual: captured25.body.contents[0].parts[0].text.slice(0, 60) }));
 test(C3, '2.5 TTS preserves spoken text in prompt', 'Hello Sam.', () => ({ pass: captured25.body.contents[0].parts[0].text.endsWith('Hello Sam.'), actual: 'Present' }));
 test(C3, '2.5 TTS uses Charon for trainer', 'Charon', async () => {
   env.setFetch(async (url, opts) => {

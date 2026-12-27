@@ -470,13 +470,11 @@
             </select>
           </div>
           <div>
-            <label for="geminiTtsVoiceSelect" class="block font-bold mb-1">Margaret Gemini Voice (Trainer uses Charon)</label>
-            <select id="geminiTtsVoiceSelect" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs">
-              <option value="Vindemiatrix">Vindemiatrix (Warm, calm, mature female)</option>
-              <option value="Aoede">Aoede (Gentle, breezy female)</option>
-              <option value="Kore">Kore (Clear, steady female)</option>
-              <option value="Leda">Leda (Soft, youthful female)</option>
+            <label for="geminiTtsVoiceSelect" class="block font-bold mb-1">Margaret Gemini Voice</label>
+            <select id="geminiTtsVoiceSelect" disabled class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs opacity-90 cursor-not-allowed">
+              <option value="Vindemiatrix" selected>Margaret — 82yo Grandmother (Vindemiatrix, Locked)</option>
             </select>
+            <p class="text-[10.5px] text-muted mt-1">Trainer safety exit automatically switches to a distinct calm trainer voice (Charon).</p>
           </div>
           <p class="text-[10.5px] text-muted">Uses your runtime-only Gemini API key. <code class="font-mono">gemini-3.8-flash-tts</code> passes style via <code class="font-mono">speech_metadata</code> and falls back automatically to <code class="font-mono">gemini-2.5-flash-preview-tts</code> → Browser Web Speech.</p>
         </div>
@@ -489,11 +487,11 @@
             <label for="ttsVoiceId" class="block font-bold mb-1">Voice ID (optional)</label>
             <input id="ttsVoiceId" type="text" placeholder="Leave blank for default warm English voice" class="w-full rounded-xl border border-soft surface-soft px-3 py-2.5 text-xs" />
           </div>
-          <p class="text-[10.5px] text-muted">Automatically falls back to Browser Web Speech if the request fails or key is blank.</p>
+          <p class="text-[10.5px] text-muted">Choose a mature elderly female voice ID for Margaret to preserve her 82yo grandmother persona. Automatically falls back to elderly-female Browser Web Speech if the request fails or key is blank.</p>
         </div>
         <div>
-          <label for="voiceRate" class="block font-bold mb-1">Margaret Voice Pacing (<span id="rateVal">0.88x</span>)</label>
-          <input id="voiceRate" type="range" min="0.72" max="1.12" step="0.02" value="0.88" class="w-full accent-[#7c58d8]" />
+          <label for="voiceRate" class="block font-bold mb-1">Margaret Voice Pacing (<span id="rateVal">0.84x</span>)</label>
+          <input id="voiceRate" type="range" min="0.72" max="1.12" step="0.02" value="0.84" class="w-full accent-[#7c58d8]" />
         </div>
         <div>
           <label for="voiceSelect" class="block font-bold mb-1">Margaret's Voice</label>
@@ -594,7 +592,7 @@
       engine: 'local',
       apiKey: '',
       sttProvider: 'browser-stt',
-      voiceRate: 0.88,
+      voiceRate: 0.84,
       voiceURI: '',
       ttsProvider: 'gemini-tts',
       geminiChatModel: 'gemini-3.8-pro',
@@ -763,21 +761,34 @@
           const chosen = availableVoices.find(v => v.voiceURI === state.voiceURI);
           if (chosen) return chosen;
         }
+        const maleNames = ['david', 'mark', 'george', 'daniel', 'guy', 'andrew', 'ryan', 'james', 'richard', 'alex', 'fred', 'oliver', 'arthur', 'male'];
+        const femalePool = enVoices.filter(v => {
+          const n = v.name.toLowerCase();
+          return !maleNames.some(m => n.includes(m));
+        });
+        if (!femalePool.length) return null;
         const preferred = [
-          'Sonia Online (Natural)', 'Libby Online (Natural)', 'Aria Online (Natural)', 'Jenny Online (Natural)',
-          'Natasha Online (Natural)', 'Clara Online (Natural)', 'Neerja Online (Natural)', 'Online (Natural)',
-          'Google UK English Female', 'Google US English',
-          'Karen', 'Moira', 'Samantha', 'Serena', 'Tessa', 'Victoria', 'Susan', 'Libby', 'Microsoft Hazel'
+          'hazel', 'libby', 'sonia', 'susan', 'martha', 'catherine',
+          'moira', 'karen', 'serena', 'fiona', 'zira', 'samantha',
+          'victoria', 'google uk english female'
         ];
-        for (const name of preferred) {
-          const hit = enVoices.find(v => v.name.toLowerCase().includes(name.toLowerCase()));
-          if (hit) return hit;
-        }
-        return enVoices[0];
+        const scored = femalePool.map(v => {
+          const n = v.name.toLowerCase();
+          const lang = (v.lang || '').toLowerCase();
+          let score = 0;
+          if (n.includes('online (natural)') || n.includes('natural') || n.includes('neural')) score += 20;
+          const pIdx = preferred.findIndex(p => n.includes(p));
+          if (pIdx !== -1) score += (preferred.length - pIdx) * 3;
+          if (lang.startsWith('en-gb') || lang.startsWith('en-au')) score += 4;
+          else if (lang.startsWith('en-us')) score += 2;
+          return { v, score };
+        }).sort((a, b) => b.score - a.score);
+        return scored[0].v;
       }
       const mVoice = pickBestVoice('margaret');
       return enVoices.find(v => v.voiceURI !== (mVoice ? mVoice.voiceURI : '')) || enVoices[0];
     }
+    const selectVoice = pickBestVoice;
 
     let activeAudio = null;
     let activeAudioUrl = null;
@@ -820,8 +831,8 @@
         const utter = new SpeechSynthesisUtterance(text);
         const voice = pickBestVoice(role);
         if (voice) utter.voice = voice;
-        utter.rate = role === 'margaret' ? state.voiceRate : 1.0;
-        utter.pitch = role === 'margaret' ? 0.94 : 1.04;
+        utter.rate = role === 'margaret' ? state.voiceRate : 0.98;
+        utter.pitch = role === 'margaret' ? 0.90 : 1.0;
         utter.onstart = () => {
           state.isSpeaking = true;
           if (activeWaveEl) activeWaveEl.classList.add('waveform-playing');
@@ -1871,7 +1882,8 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       state.trainerContact = els.trainerContactInput.value.trim() || state.trainerContact;
       state.ttsProvider = $('ttsProviderSelect').value;
       state.geminiTtsModel = $('geminiTtsModelSelect').value || 'gemini-3.8-flash-tts';
-      state.geminiTtsVoice = $('geminiTtsVoiceSelect').value || 'Vindemiatrix';
+      state.geminiTtsVoice = 'Vindemiatrix';
+      $('geminiTtsVoiceSelect').value = 'Vindemiatrix';
       state.ttsApiKey = $('ttsApiKey').value.trim();
       state.ttsVoiceId = $('ttsVoiceId').value.trim();
 
@@ -1971,9 +1983,9 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         return 'calm, steady, reassuring clinical trainer speaking clearly and empathetically';
       }
       if (state.comfort === 'upset' || state.trust <= 30) {
-        return 'soft, flustered, slightly defensive 82-year-old woman pausing nervously';
+        return 'soft, flustered, slightly tremulous 82-year-old grandmother speaking quietly and defensively with short nervous pauses; mature elderly female voice';
       }
-      return 'warm, gentle, unhurried 82-year-old woman with natural hesitation and softness';
+      return 'warm, gentle, slightly frail 82-year-old grandmother speaking softly in an unhurried cadence with tender, natural hesitation; mature elderly female timbre, never youthful or robotic';
     }
 
     function buildGeminiTtsPrompt(text, role) {
@@ -1981,15 +1993,15 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
         return `Speak as a calm, steady, reassuring clinical trainer speaking clearly and warmly: ${text}`;
       }
       if (state.comfort === 'upset' || state.trust <= 30) {
-        return `Speak as a softer, flustered, slightly defensive 82-year-old woman pausing naturally: ${text}`;
+        return `Speak as a soft, flustered, slightly tremulous 82-year-old grandmother speaking quietly and defensively with short nervous pauses; mature elderly female voice: ${text}`;
       }
-      return `Speak as a gentle, warm, unhurried 82-year-old woman with slight hesitation: ${text}`;
+      return `Speak as a warm, gentle, slightly frail 82-year-old grandmother speaking softly in an unhurried cadence with tender, natural hesitation; mature elderly female timbre, never youthful or robotic: ${text}`;
     }
 
     async function speakWithGeminiTTS(text, role = 'margaret', signal, modelOverride = null) {
       if (!state.apiKey) throw new Error('No runtime Gemini API key');
       const model = modelOverride || state.geminiTtsModel || 'gemini-3.8-flash-tts';
-      const voiceName = role === 'trainer' ? 'Charon' : (state.geminiTtsVoice || 'Vindemiatrix');
+      const voiceName = role === 'trainer' ? 'Charon' : 'Vindemiatrix';
       const is38 = model === 'gemini-3.8-flash-tts';
 
       // CRITICAL: gemini-3.8-flash-tts has no systemInstruction and reads parts[0].text verbatim.
@@ -2213,7 +2225,7 @@ Safety rule: Deterministic distress check runs BEFORE any LLM call -> exits char
         sttProvider: state.sttProvider,
         ttsProvider: state.ttsProvider,
         ttsModel: state.lastTtsModelUsed || (state.ttsProvider === 'gemini-tts' ? `${state.geminiTtsModel} (24 kHz WAV)` : state.ttsProvider),
-        geminiTtsVoice: state.ttsProvider === 'gemini-tts' ? `${state.geminiTtsVoice} (trainer: Charon)` : null,
+        geminiTtsVoice: state.ttsProvider === 'gemini-tts' ? 'Vindemiatrix (Locked)' : 'Browser Web Speech (elderly female)',
         memory: state.memory
       }, null, 2);
       const ul = $('inspectorTrace');

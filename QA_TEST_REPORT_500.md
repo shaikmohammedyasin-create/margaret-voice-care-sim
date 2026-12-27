@@ -1,9 +1,9 @@
 # QA Test Report — 500-Test Full-Stack Audit (`margaret-voice-care-sim`)
 
 - **Date:** 2026-12-27
-- **Git Commit Tested:** `fd4e8f6`
+- **Git Commit Tested:** `a7a36b8`
 - **Command:** `node tests/run_500_tests.mjs`
-- **Runtime Duration:** `503 ms`
+- **Runtime Duration:** `400 ms`
 - **Overall Result:** **500 / 500 PASS** (0 FAIL)
 
 ## Category Breakdown
@@ -141,18 +141,18 @@ All 500 assertions passed on this run.
 | T107 | UI, A11y & Responsive | Dropdown #geminiTtsModelSelect has option value="gemini-3.8-flash-tts" | present | Present | **PASS** |
 | T108 | UI, A11y & Responsive | Dropdown #geminiTtsModelSelect has option value="gemini-2.5-flash-preview-tts" | present | Present | **PASS** |
 | T109 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect has option value="Vindemiatrix" | present | Present | **PASS** |
-| T110 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect has option value="Aoede" | present | Present | **PASS** |
-| T111 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect has option value="Kore" | present | Present | **PASS** |
-| T112 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect has option value="Leda" | present | Present | **PASS** |
-| T113 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="gemini-tts" | present | Present | **PASS** |
-| T114 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="browser" | present | Present | **PASS** |
-| T115 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="elevenlabs" | present | Present | **PASS** |
-| T116 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="cartesia" | present | Present | **PASS** |
-| T117 | UI, A11y & Responsive | Dropdown #sttProviderSelect has option value="gemini-stt" | present | Present | **PASS** |
-| T118 | UI, A11y & Responsive | Dropdown #sttProviderSelect has option value="browser-stt" | present | Present | **PASS** |
-| T119 | UI, A11y & Responsive | Dropdown #engineSelect has option value="local" | present | Present | **PASS** |
-| T120 | UI, A11y & Responsive | Dropdown #engineSelect has option value="proxy" | present | Present | **PASS** |
-| T121 | UI, A11y & Responsive | Dropdown #engineSelect has option value="gemini" | present | Present | **PASS** |
+| T110 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="gemini-tts" | present | Present | **PASS** |
+| T111 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="browser" | present | Present | **PASS** |
+| T112 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="elevenlabs" | present | Present | **PASS** |
+| T113 | UI, A11y & Responsive | Dropdown #ttsProviderSelect has option value="cartesia" | present | Present | **PASS** |
+| T114 | UI, A11y & Responsive | Dropdown #sttProviderSelect has option value="gemini-stt" | present | Present | **PASS** |
+| T115 | UI, A11y & Responsive | Dropdown #sttProviderSelect has option value="browser-stt" | present | Present | **PASS** |
+| T116 | UI, A11y & Responsive | Dropdown #engineSelect has option value="local" | present | Present | **PASS** |
+| T117 | UI, A11y & Responsive | Dropdown #engineSelect has option value="proxy" | present | Present | **PASS** |
+| T118 | UI, A11y & Responsive | Dropdown #engineSelect has option value="gemini" | present | Present | **PASS** |
+| T119 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect excludes youthful option "Aoede" | absent | Locked out | **PASS** |
+| T120 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect excludes youthful option "Kore" | absent | Locked out | **PASS** |
+| T121 | UI, A11y & Responsive | Dropdown #geminiTtsVoiceSelect excludes youthful option "Leda" | absent | Locked out | **PASS** |
 | T122 | UI, A11y & Responsive | A11y: html lang="en" | present | OK | **PASS** |
 | T123 | UI, A11y & Responsive | A11y: viewport meta tag | present | OK | **PASS** |
 | T124 | UI, A11y & Responsive | A11y: charset utf-8 | present | OK | **PASS** |
@@ -200,17 +200,17 @@ All 500 assertions passed on this run.
 | T166 | API Contracts & Fallbacks | 3.8 TTS omits systemInstruction | undefined | undefined | **PASS** |
 | T167 | API Contracts & Fallbacks | 3.8 TTS parts[0].text is pure verbatim dialogue | Oh, hello dear. | Oh, hello dear. | **PASS** |
 | T168 | API Contracts & Fallbacks | 3.8 TTS parts[0].text has no "Say warmly:" prefix | No prefix | Verbatim | **PASS** |
-| T169 | API Contracts & Fallbacks | 3.8 TTS sends speech_metadata.style | non-empty string | warm, gentle, unhurried 82-year-old woman with natural hesitation and softness | **PASS** |
+| T169 | API Contracts & Fallbacks | 3.8 TTS sends speech_metadata.style | non-empty string | warm, gentle, slightly frail 82-year-old grandmother speaking softly in an unhurried cadence with tender, natural hesitation; mature elderly female timbre, never youthful or robotic | **PASS** |
 | T170 | API Contracts & Fallbacks | 3.8 TTS responseModalities is ["AUDIO"] | ["AUDIO"] | ["AUDIO"] | **PASS** |
 | T171 | API Contracts & Fallbacks | 3.8 TTS default Margaret voice is Vindemiatrix | Vindemiatrix | Vindemiatrix | **PASS** |
-| T172 | API Contracts & Fallbacks | 3.8 TTS supports Margaret voice Aoede | Aoede | Aoede | **PASS** |
-| T173 | API Contracts & Fallbacks | 3.8 TTS supports Margaret voice Kore | Kore | Kore | **PASS** |
-| T174 | API Contracts & Fallbacks | 3.8 TTS supports Margaret voice Leda | Leda | Leda | **PASS** |
-| T175 | API Contracts & Fallbacks | 3.8 TTS supports Margaret voice Vindemiatrix | Vindemiatrix | Vindemiatrix | **PASS** |
+| T172 | API Contracts & Fallbacks | 3.8 TTS locks Margaret voice to Vindemiatrix (even if state=Aoede) | Vindemiatrix | Vindemiatrix | **PASS** |
+| T173 | API Contracts & Fallbacks | 3.8 TTS locks Margaret voice to Vindemiatrix (even if state=Kore) | Vindemiatrix | Vindemiatrix | **PASS** |
+| T174 | API Contracts & Fallbacks | 3.8 TTS locks Margaret voice to Vindemiatrix (even if state=Leda) | Vindemiatrix | Vindemiatrix | **PASS** |
+| T175 | API Contracts & Fallbacks | 3.8 TTS locks Margaret voice to Vindemiatrix (even if state=Vindemiatrix) | Vindemiatrix | Vindemiatrix | **PASS** |
 | T176 | API Contracts & Fallbacks | 3.8 TTS Trainer voice is Charon | Charon | Charon | **PASS** |
 | T177 | API Contracts & Fallbacks | 3.8 TTS Trainer style is calm/reassuring | contains calm & reassuring | calm, steady, reassuring clinical trainer speaking clearly and empathetically | **PASS** |
-| T178 | API Contracts & Fallbacks | 3.8 TTS upset Margaret style reflects flustered/defensive | contains flustered & defensive | soft, flustered, slightly defensive 82-year-old woman pausing nervously | **PASS** |
-| T179 | API Contracts & Fallbacks | 3.8 TTS patient Margaret style reflects warm/gentle | contains warm & gentle | warm, gentle, unhurried 82-year-old woman with natural hesitation and softness | **PASS** |
+| T178 | API Contracts & Fallbacks | 3.8 TTS upset Margaret style reflects flustered/defensive | contains flustered & defensive | soft, flustered, slightly tremulous 82-year-old grandmother speaking quietly and defensively with short nervous pauses; mature elderly female voice | **PASS** |
+| T179 | API Contracts & Fallbacks | 3.8 TTS patient Margaret style reflects warm/gentle | contains warm & gentle | warm, gentle, slightly frail 82-year-old grandmother speaking softly in an unhurried cadence with tender, natural hesitation; mature elderly female timbre, never youthful or robotic | **PASS** |
 | T180 | API Contracts & Fallbacks | 3.8 TTS throws on HTTP 400 | Throws | Gemini TTS (gemini-3.8-flash-tts) HTTP 400 | **PASS** |
 | T181 | API Contracts & Fallbacks | 3.8 TTS throws on empty inlineData | Throws | Gemini TTS (gemini-3.8-flash-tts) returned no audio data | **PASS** |
 | T182 | API Contracts & Fallbacks | 2.5 TTS uses exact endpoint | models/gemini-2.5-flash-preview-tts:generateContent | https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent | **PASS** |
@@ -218,7 +218,7 @@ All 500 assertions passed on this run.
 | T184 | API Contracts & Fallbacks | 2.5 TTS responseModalities is ["AUDIO"] | ["AUDIO"] | ["AUDIO"] | **PASS** |
 | T185 | API Contracts & Fallbacks | 2.5 TTS sends x-goog-api-key header | present | Present | **PASS** |
 | T186 | API Contracts & Fallbacks | 2.5 TTS omits systemInstruction | undefined | undefined | **PASS** |
-| T187 | API Contracts & Fallbacks | 2.5 TTS includes tone-guided prompt prefix for Margaret | contains "Speak as" | Speak as a gentle, warm, unhurried 82-year-old wom | **PASS** |
+| T187 | API Contracts & Fallbacks | 2.5 TTS includes tone-guided prompt prefix for Margaret | contains "Speak as" grandmother | Speak as a warm, gentle, slightly frail 82-year-old grandmot | **PASS** |
 | T188 | API Contracts & Fallbacks | 2.5 TTS preserves spoken text in prompt | Hello Sam. | Present | **PASS** |
 | T189 | API Contracts & Fallbacks | 2.5 TTS uses Charon for trainer | Charon | Charon | **PASS** |
 | T190 | API Contracts & Fallbacks | 2.5 TTS uses trainer tone guidance | clinical trainer | Present | **PASS** |
@@ -522,7 +522,7 @@ All 500 assertions passed on this run.
 | T488 | Debrief, Edge & Smoke | Inspector JSON includes "sttProvider" | present | gemini-stt | **PASS** |
 | T489 | Debrief, Edge & Smoke | Inspector JSON includes "ttsProvider" | present | gemini-tts | **PASS** |
 | T490 | Debrief, Edge & Smoke | Inspector JSON includes "ttsModel" | present | gemini-3.8-flash-tts (24 kHz WAV) | **PASS** |
-| T491 | Debrief, Edge & Smoke | Inspector JSON includes "geminiTtsVoice" | present | Vindemiatrix (trainer: Charon) | **PASS** |
+| T491 | Debrief, Edge & Smoke | Inspector JSON includes "geminiTtsVoice" | present | Vindemiatrix (Locked) | **PASS** |
 | T492 | Debrief, Edge & Smoke | Inspector JSON includes "memory" | present | [object Object] | **PASS** |
 | T493 | Debrief, Edge & Smoke | Repo file exists: index.html | exists | Present | **PASS** |
 | T494 | Debrief, Edge & Smoke | Repo file exists: README.md | exists | Present | **PASS** |
