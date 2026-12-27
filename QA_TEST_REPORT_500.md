@@ -1,9 +1,9 @@
 # QA Test Report — 500-Test Full-Stack Audit (`margaret-voice-care-sim`)
 
 - **Date:** 2026-12-27
-- **Git Commit Tested:** `692aa77`
+- **Git Commit Tested:** `0a04adb`
 - **Command:** `node tests/run_500_tests.mjs`
-- **Runtime Duration:** `670 ms`
+- **Runtime Duration:** `432 ms`
 - **Overall Result:** **500 / 500 PASS** (0 FAIL)
 
 ## Category Breakdown
@@ -93,7 +93,7 @@ All 500 assertions passed on this run.
 | T059 | Security & Privacy | Chat transcript safely uses textContent for quotes | Stored raw text, no innerHTML sink | Safe text node | **PASS** |
 | T060 | Security & Privacy | Chat transcript safely uses textContent for ampersand | Stored raw text, no innerHTML sink | Safe text node | **PASS** |
 | T061 | Security & Privacy | Chat transcript safely uses textContent for unicode control | Stored raw text, no innerHTML sink | Safe text node | **PASS** |
-| T062 | Security & Privacy | All external fetch URLs use HTTPS or same-origin /api/ | No http:// fetch | 6 fetch calls, 0 insecure | **PASS** |
+| T062 | Security & Privacy | All external fetch URLs use HTTPS or same-origin /api/ | No http:// fetch | 7 fetch calls, 0 insecure | **PASS** |
 | T063 | Security & Privacy | Gemini TTS uses x-goog-api-key header | x-goog-api-key present | Present | **PASS** |
 | T064 | Security & Privacy | Gemini STT uses x-goog-api-key header | x-goog-api-key present | Present | **PASS** |
 | T065 | Security & Privacy | Gemini TTS uses generativelanguage.googleapis.com | Official Google endpoint | Verified | **PASS** |

@@ -2108,6 +2108,35 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       return `Speak as a warm, gentle, slightly frail 82-year-old grandmother speaking softly in an unhurried cadence with tender, natural hesitation; mature elderly female timbre, never youthful or robotic: ${text}`;
     }
 
+    function isHostedOnVercel() {
+      try { return typeof window !== 'undefined' && /\.vercel\.app$/i.test(window.location?.hostname || ''); }
+      catch (_) { return false; }
+    }
+
+    async function speakWithProxyTTS(text, role = 'margaret', signal, modelOverride = null) {
+      const model = modelOverride || state.geminiTtsModel || 'gemini-3.8-flash-tts';
+      const resp = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({
+          text,
+          role,
+          comfort: state.comfort,
+          trust: state.trust,
+          model
+        })
+      });
+      if (!resp.ok) throw new Error(`Proxy TTS HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (!data?.audioData) throw new Error('Proxy TTS returned no audio data');
+      const mimeType = String(data.mimeType || 'audio/L16;codec=pcm;rate=24000').toLowerCase();
+      const blob = mimeType.includes('wav')
+        ? base64ToBlob(data.audioData, 'audio/wav')
+        : pcmBase64ToWavBlob(data.audioData, Number((mimeType.match(/rate=(\d+)/i) || [])[1]) || 24000);
+      return { blob, modelUsed: data.modelUsed ? `proxy/${data.modelUsed}` : `proxy/${model}` };
+    }
+
     async function speakWithGeminiTTS(text, role = 'margaret', signal, modelOverride = null) {
       if (!state.apiKey) throw new Error('No runtime Gemini API key');
       const model = modelOverride || state.geminiTtsModel || 'gemini-3.8-flash-tts';
@@ -2162,10 +2191,11 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       state.lastSpeakerRole = role;
       if (state.muted) return;
 
+      const useProxyTts = state.ttsProvider === 'gemini-tts' && !state.apiKey && (state.engine === 'proxy' || isHostedOnVercel());
       const useGeminiTts = state.ttsProvider === 'gemini-tts' && Boolean(state.apiKey);
       const useExternalTts = role === 'margaret' && (state.ttsProvider === 'elevenlabs' || state.ttsProvider === 'cartesia') && Boolean(state.ttsApiKey);
 
-      if (useGeminiTts || useExternalTts) {
+      if (useProxyTts || useGeminiTts || useExternalTts) {
         stopSpeaking();
         const mySeq = ttsSeq;
         const controller = new AbortController();
@@ -2186,7 +2216,12 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
 
         try {
           let audioBlob = null;
-          if (useGeminiTts) {
+          if (useProxyTts) {
+            const primaryModel = state.geminiTtsModel || 'gemini-3.8-flash-tts';
+            const res = await speakWithProxyTTS(text, role, controller.signal, primaryModel);
+            audioBlob = res.blob;
+            state.lastTtsModelUsed = res.modelUsed;
+          } else if (useGeminiTts) {
             const primaryModel = state.geminiTtsModel || 'gemini-3.8-flash-tts';
             try {
               audioBlob = await speakWithGeminiTTS(text, role, controller.signal, primaryModel);
