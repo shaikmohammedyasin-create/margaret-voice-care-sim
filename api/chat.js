@@ -1,4 +1,4 @@
-// Vercel Serverless Function — Secure server-side proxy for Gemini 3.8 Flash (fallback: Gemini 2.5 Flash).
+// Vercel Serverless Function — Secure server-side proxy for Gemini 3.8 Pro / Flash (fallback: Gemini 2.5 Flash).
 // Reads GEMINI_API_KEY from environment variables so no API key is ever exposed in the browser or Git.
 
 export default async function handler(req, res) {
@@ -41,15 +41,18 @@ Memory: studentName=${String(m.studentName || 'unknown').slice(0, 40)}, offeredW
 If student seems genuinely distressed, set outOfCharacter=true and step out of character directing them to ${trainerContact}.`;
 
   try {
-    const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+    const ALLOWED_MODELS = new Set(['gemini-3.8-pro', 'gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-2.5-flash']);
+    const requestedModel = typeof body?.model === 'string' && ALLOWED_MODELS.has(body.model) ? body.model : 'gemini-3.8-pro';
+    const models = [...new Set([requestedModel, 'gemini-3.8-flash', 'gemini-2.5-flash'])];
     let lastStatus = 0;
     let data = null;
+    let modelUsed = null;
     for (const model of models) {
       const generationConfig = model === 'gemini-2.5-flash'
         ? { responseMimeType: 'application/json', temperature: 0.65, maxOutputTokens: 512, thinkingConfig: { thinkingBudget: 0 } }
         : { responseMimeType: 'application/json', temperature: 0.65, maxOutputTokens: 512 };
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: 'POST',
           headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
@@ -62,6 +65,7 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       );
       if (resp.ok) {
         data = await resp.json();
+        modelUsed = model;
         break;
       }
       lastStatus = resp.status;
@@ -85,9 +89,10 @@ If student seems genuinely distressed, set outOfCharacter=true and step out of c
       trustDelta: Math.max(-20, Math.min(15, Number(parsed.trustDelta) || 0)),
       outOfCharacter: Boolean(parsed.outOfCharacter),
       recalledFact: typeof parsed.recalledFact === 'string' && parsed.recalledFact.trim() ? parsed.recalledFact.trim().slice(0, 120) : null,
-      comfort: allowedComfort.includes(parsed.comfort) ? parsed.comfort : 'guarded'
+      comfort: allowedComfort.includes(parsed.comfort) ? parsed.comfort : 'guarded',
+      modelUsed
     });
   } catch (_) {
-    return res.status(502).json({ error: 'Failed to reach Gemini 2.5 Flash.' });
+    return res.status(502).json({ error: 'Failed to reach Gemini API.' });
   }
 }
