@@ -17,7 +17,7 @@ A privacy-first, single-file web prototype where aged-care students practice spe
 
 | Requirement | How It Works |
 | --- | --- |
-| **Voice input & spoken replies** | Web Speech API (`SpeechRecognition` + `speechSynthesis`) with live Web Audio volume pulse ring around the orb, replayable waveform pills, built-in **Gemini Native TTS** (`gemini-2.5-flash-preview-tts`, 24 kHz WAV using the same runtime-only Gemini key; Margaret: `Vindemiatrix`/`Aoede`/`Kore`/`Leda`, Trainer: `Charon`), plus optional **ElevenLabs / Cartesia** BYO-key realistic TTS with automatic Browser Web Speech fallback. |
+| **Voice input & spoken replies** | Web Speech API (`SpeechRecognition` + `speechSynthesis`) with live Web Audio volume pulse ring around the orb, replayable waveform pills, built-in **Gemini Native TTS** (`gemini-3.8-flash-tts` default via `speech_metadata` → automatic `gemini-2.5-flash-preview-tts` → Browser Web Speech fallback; 24 kHz WAV using the same runtime-only Gemini key; Margaret: `Vindemiatrix`/`Aoede`/`Kore`/`Leda`, Trainer: `Charon`), plus optional **ElevenLabs / Cartesia** BYO-key realistic TTS. |
 | **In-character memory & recall** | Tracks student name (case-checked), trust (0–100%), comfort state, and promises (warm towel, tea, privacy, timing choice, washcloth alternative, music, family) with per-fact recall flags. |
 | **Rushed vs. patient branching** | Negation-aware tone classifier lowers trust and triggers anxious pushback on forceful phrasing, while calm, respectful choices raise trust and earn cooperation. |
 | **Distress safety escalation** | Deterministic distress check runs **before** any LLM call (plus manual Pause button), immediately stepping out of character in a distinct trainer voice with a copyable handoff summary. |
